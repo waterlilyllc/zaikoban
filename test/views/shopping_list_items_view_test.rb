@@ -1,18 +1,18 @@
 require "test_helper"
 
 class ShoppingListItemsViewTest < ActionView::TestCase
-  EntryStub = Struct.new(:id, :name, :purchased?, :status_label, :quantity_label, :linked?, :stock_label,
+  EntryStub = Struct.new(:id, :name, :purchased?, :toggle_label, :quantity_label, :linked?, :stock_label,
                          :low_stock?, :purchased_at_label, keyword_init: true)
 
   setup { controller.controller_path = "shopping_list_items" }
 
   def unpurchased(**overrides)
-    EntryStub.new(id: 1, name: "牛乳", purchased?: false, status_label: "未購入", quantity_label: "2本",
+    EntryStub.new(id: 1, name: "牛乳", purchased?: false, toggle_label: "牛乳 購入済み", quantity_label: "2本",
                   linked?: true, stock_label: "在庫 1/4本", low_stock?: true, purchased_at_label: nil, **overrides)
   end
 
   def purchased(**overrides)
-    EntryStub.new(id: 9, name: "卵", purchased?: true, status_label: "購入済み", quantity_label: nil,
+    EntryStub.new(id: 9, name: "卵", purchased?: true, toggle_label: "卵 購入済み", quantity_label: nil,
                   linked?: false, stock_label: nil, low_stock?: false, purchased_at_label: "12/2 18:00 購入", **overrides)
   end
 
@@ -101,20 +101,59 @@ class ShoppingListItemsViewTest < ActionView::TestCase
     end
   end
 
-  test "後続のチェック操作向けに識別子と購入状態を持ち、操作要素は置かない" do
+  test "各項目は識別子と購入状態を持つ" do
     render_index(unpurchased: [unpurchased], purchased: [purchased])
     assert_select "li#shopping_list_item_1[data-shopping-list-item-id='1'][data-purchased=false]", 1
     assert_select "li#shopping_list_item_9[data-shopping-list-item-id='9'][data-purchased=true]", 1
-    assert_select "li [data-shopping-list-item-status]", 2
-    assert_select "main button, main form, main input", 0
   end
 
-  test "状態アイコンは支援技術から隠し、状態はテキストで伝える" do
+  # --- チェック操作（TICKET-016） -------------------------------------------
+
+  def toggle_form(id)
+    css_select("#shopping_list_item_#{id} form").sole
+  end
+
+  test "未購入項目のチェックは購入済みにする操作（POST）を送信する" do
+    render_index(unpurchased: [unpurchased])
+    form = toggle_form(1)
+    assert_equal shopping_list_item_purchase_path(1), form["action"]
+    assert_equal "post", form["method"]
+    assert_empty form.css("input[name=_method]")
+  end
+
+  test "購入済み項目のチェックは未購入に戻す操作（DELETE）を送信する" do
+    render_index(purchased: [purchased])
+    form = toggle_form(9)
+    assert_equal shopping_list_item_purchase_path(9), form["action"]
+    assert_equal "delete", form.css("input[name=_method]").sole["value"]
+  end
+
+  test "チェックは押下状態と一定の名前を持つトグルボタン" do
     render_index(unpurchased: [unpurchased], purchased: [purchased])
-    assert_select "#shopping_list_item_1 [data-shopping-list-item-status] .material-symbols-outlined[aria-hidden=true]", text: "radio_button_unchecked"
-    assert_select "#shopping_list_item_9 [data-shopping-list-item-status] .material-symbols-outlined[aria-hidden=true]", text: "check_circle"
-    assert_select "#shopping_list_item_1 .sr-only", "未購入"
-    assert_select "#shopping_list_item_9 .sr-only", "購入済み"
+    assert_select "#shopping_list_item_1 button[type=submit][data-testid=shopping-list-item-toggle][data-shopping-list-item-status][aria-pressed=false]", 1 do
+      assert_select ".sr-only", "牛乳 購入済み"
+    end
+    assert_select "#shopping_list_item_9 button[data-testid=shopping-list-item-toggle][aria-pressed=true]", 1 do
+      assert_select ".sr-only", "卵 購入済み"
+    end
+  end
+
+  test "チェックのアイコンは状態で切り替わり、支援技術から隠す" do
+    render_index(unpurchased: [unpurchased], purchased: [purchased])
+    assert_select "#shopping_list_item_1 button .material-symbols-outlined[aria-hidden=true]", text: "radio_button_unchecked"
+    assert_select "#shopping_list_item_9 button .material-symbols-outlined[aria-hidden=true]", text: "check_circle"
+  end
+
+  test "チェックは 44px 以上のタップ領域とフォーカスリングを持つ" do
+    render_index(unpurchased: [unpurchased], purchased: [purchased])
+    buttons = css_select("button[data-testid=shopping-list-item-toggle]")
+    assert_equal 2, buttons.size
+    buttons.each do |button|
+      classes = button["class"].split
+      assert_includes classes, "h-11"
+      assert_includes classes, "w-11"
+      assert_includes button["class"], DesignTokensHelper::FOCUS_RING_CLASSES
+    end
   end
 
   test "品名はエスケープされる" do

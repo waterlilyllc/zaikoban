@@ -21,14 +21,14 @@ class ShoppingListItemPresenterTest < ActiveSupport::TestCase
   test "未購入の状態" do
     presenter = present
     assert_not presenter.purchased?
-    assert_equal "未購入", presenter.status_label
+    assert_equal "牛乳 購入済み", presenter.toggle_label
     assert_nil presenter.purchased_at_label
   end
 
   test "購入済みの状態と購入日時（日本時間）" do
     presenter = present(purchased_at: Time.utc(2026, 12, 2, 9, 0))
     assert presenter.purchased?
-    assert_equal "購入済み", presenter.status_label
+    assert_equal "牛乳 購入済み", presenter.toggle_label, "トグル名は状態に依らず一定"
     assert_equal "12/2 18:00 購入", presenter.purchased_at_label
   end
 
@@ -65,7 +65,7 @@ class ShoppingListItemPresenterTest < ActiveSupport::TestCase
     queries = []
     callback = ->(*, payload) { queries << payload[:sql] unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
-      %i[id name purchased? status_label quantity_label linked? stock_label low_stock? purchased_at_label]
+      %i[id name purchased? toggle_label quantity_label linked? stock_label low_stock? purchased_at_label]
         .each { |m| presenter.public_send(m) }
     end
     assert_empty queries
