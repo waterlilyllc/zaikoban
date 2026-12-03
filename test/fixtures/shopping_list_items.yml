@@ -1,0 +1,13 @@
+milk_to_buy:
+  item: milk
+  name: 牛乳
+  quantity: 2
+
+tissue_bought:
+  item: tissue
+  name: ティッシュペーパー
+  quantity: 1
+  purchased_at: <%= 1.day.ago.to_fs(:db) %>
+
+batteries_to_buy:
+  name: 単三電池

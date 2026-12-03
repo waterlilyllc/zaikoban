@@ -1,0 +1,21 @@
+milk:
+  name: 牛乳
+  category: drink
+  unit: 本
+  low_stock_threshold: 1
+
+rice:
+  name: お米
+  category: food
+  unit: kg
+
+water:
+  name: 保存水 2L
+  category: disaster
+  unit: 本
+  low_stock_threshold: 6
+
+tissue:
+  name: ティッシュペーパー
+  category: daily
+  unit: 箱

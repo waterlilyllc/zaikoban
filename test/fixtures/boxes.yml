@@ -1,0 +1,7 @@
+pantry_food_box:
+  location: pantry
+  name: 食品ストック箱
+
+closet_disaster_box:
+  location: closet
+  name: 防災ボックス
