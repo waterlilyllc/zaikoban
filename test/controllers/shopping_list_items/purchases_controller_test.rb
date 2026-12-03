@@ -150,4 +150,21 @@ class ShoppingListItems::PurchasesControllerTest < ActionDispatch::IntegrationTe
   ensure
     ActionController::Base.allow_forgery_protection = false
   end
+
+  test "一覧のチェックフォームをそのまま送信して購入済みにできる（CSRF 有効・JS なし）" do
+    entry = shopping_list_items(:milk_to_buy)
+    ActionController::Base.allow_forgery_protection = true
+
+    get shopping_list_items_path
+    form = css_select("#shopping_list_item_#{entry.id} form").sole
+    params = form.css("input[type=hidden]").to_h { |input| [input["name"], input["value"]] }
+    assert params["authenticity_token"].present?, "フォームに CSRF トークンが無い"
+
+    post form["action"], params: params
+
+    assert entry.reload.purchased?
+    assert_redirected_to_entry(entry)
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
 end

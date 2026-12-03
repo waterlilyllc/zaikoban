@@ -3,27 +3,35 @@
 
   locals:
     entry - 次のメソッドに応答するオブジェクト（通常は ShoppingListItemPresenter）
-              #id Integer / #name String / #purchased? Boolean / #status_label String
+              #id Integer / #name String / #purchased? Boolean / #toggle_label String
               #quantity_label String, nil / #stock_label String, nil / #low_stock? Boolean
               #purchased_at_label String, nil
 
-  TICKET-016 向けの契約:
+  DOM 契約:
     li の id（shopping_list_item_<id>）・data-shopping-list-item-id・data-purchased で対象と状態を特定する。
-    [data-shopping-list-item-status] の要素をチェック UI（button_to など）に差し替える。
+    li の id はチェック後のリダイレクト先アンカー（ShoppingListItems::PurchasesController）にも使う。
+    [data-shopping-list-item-status] はチェックのトグルボタン（aria-pressed = 購入済み）。
 %>
 <li id="shopping_list_item_<%= entry.id %>"
     data-testid="shopping-list-item"
     data-shopping-list-item-id="<%= entry.id %>"
     data-purchased="<%= entry.purchased? %>"
     class="flex items-start gap-3 px-4 py-3">
-  <span data-shopping-list-item-status class="shrink-0 pt-0.5">
+  <%# チェック（TICKET-016）: JS なしのフォーム送信。未購入 → POST（購入済みにする）、購入済み → DELETE（未購入に戻す） %>
+  <%= button_to shopping_list_item_purchase_path(entry.id),
+        method: entry.purchased? ? :delete : :post,
+        form: { class: "contents" },
+        data: { testid: "shopping-list-item-toggle", shopping_list_item_status: "" },
+        aria: { pressed: entry.purchased? },
+        class: token_list("inline-flex h-11 w-11 shrink-0 items-center justify-center -my-2 -ml-2 rounded-full",
+                          "hover:bg-surface-container-high active:scale-95 transition", focus_ring_class) do %>
     <% if entry.purchased? %>
       <%= icon "check_circle", filled: true, class: "text-secondary" %>
     <% else %>
       <%= icon "radio_button_unchecked", class: "text-outline" %>
     <% end %>
-    <span class="sr-only"><%= entry.status_label %></span>
-  </span>
+    <span class="sr-only"><%= entry.toggle_label %></span>
+  <% end %>
   <div class="flex-1 min-w-0 flex flex-col gap-1">
     <div class="flex items-baseline gap-2">
       <span data-testid="shopping-list-item-name" class="<%= token_list("flex-1 truncate text-base", "font-bold text-on-surface" => !entry.purchased?, "font-medium line-through text-on-surface-variant" => entry.purchased?) %>"><%= entry.name %></span>

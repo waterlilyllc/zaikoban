@@ -2,7 +2,6 @@
 # 表示値へ変換するプレゼンタ。DB へは問い合わせず、渡された項目とロード済みの関連
 # （item / item.stocks）のみから値を算出する。数量の表記規則は QuantityLabel に委譲する。
 class ShoppingListItemPresenter
-  STATUS_LABELS = { false => "未購入", true => "購入済み" }.freeze
   PURCHASED_AT_FORMAT = "%-m/%-d %H:%M 購入".freeze
 
   # @param entry [ShoppingListItem]
@@ -22,9 +21,10 @@ class ShoppingListItemPresenter
     entry.purchased?
   end
 
-  # @return [String] 支援技術向けの購入状態
-  def status_label
-    STATUS_LABELS.fetch(purchased?)
+  # @return [String] チェック（トグルボタン）のアクセシブルな名前。例: "牛乳 購入済み"
+  #   状態に依らず一定で、購入状態は aria-pressed で伝える（ARIA のトグルボタンパターン）
+  def toggle_label
+    "#{name} 購入済み"
   end
 
   # @return [String, nil] 例: "2本"、"1/2本"。数量未設定なら nil
