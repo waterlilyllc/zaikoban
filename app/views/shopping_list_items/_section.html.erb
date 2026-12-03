@@ -7,6 +7,7 @@
     entries       - ShoppingListItemPresenter の配列（_item のインターフェース）
     count_label   - 見出し横の件数表示（nil なら非表示）
     empty_message - entries が空のときのメッセージ
+    empty_icon    - 空状態のアイコン（任意。既定 "shopping_cart"。TICKET-018）
 %>
 <% heading_id = "shopping-list-#{key}-heading" %>
 <section data-testid="shopping-list-section-<%= key %>" aria-labelledby="<%= heading_id %>" class="flex flex-col gap-3">
@@ -21,6 +22,7 @@
       <%= render partial: "item", collection: entries, as: :entry %>
     </ul>
   <% else %>
-    <p data-testid="shopping-list-<%= key %>-empty" class="bg-surface-container-lowest rounded-2xl px-4 py-6 text-center text-sm font-medium text-on-surface-variant"><%= empty_message %></p>
+    <%= render "shared/empty_state", testid: "shopping-list-#{key}-empty", compact: true,
+          icon: local_assigns.fetch(:empty_icon, "shopping_cart"), title: empty_message %>
   <% end %>
 </section>

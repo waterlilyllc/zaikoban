@@ -74,4 +74,44 @@ class EmptyStatesTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=stock-list-no-results]", 1
     assert_select "[data-testid=stock-list-empty]", 0
   end
+
+  # --- 買い物リスト ---
+
+  test "/shopping_list with nothing at all explains how to add items" do
+    empty_database!
+
+    get shopping_list_items_path
+
+    assert_response :success
+    guide = css_select("[data-testid=shopping-list] [data-testid=shopping-list-guide]").sole
+    assert_select guide, "[data-testid=empty-state-title]", "買い物リストは空です"
+    assert_select guide, "[data-testid=empty-state-description]", text: /品目の詳細画面の「買い物に追加」/
+    assert_select guide, "[data-testid=empty-state-description]", text: /ホームの「補充が必要なもの」/
+    assert_action guide, "/stocks", "備蓄一覧を見る"
+    # セクションの見出しと各空状態は残す
+    assert_select "h1", 1
+    assert_select "section[data-testid=shopping-list-section-unpurchased] h2", text: /未購入/
+    assert_select "[data-testid=shopping-list-unpurchased-empty] [data-testid=empty-state-title]", "買うものはありません"
+    assert_select "[data-testid=shopping-list-purchased-empty] [data-testid=empty-state-title]", "購入済みの項目はまだありません"
+  end
+
+  test "/shopping_list with only purchased items shows the unpurchased empty state without the guide" do
+    ShoppingListItem.unpurchased.delete_all
+
+    get shopping_list_items_path
+
+    assert_select "[data-testid=shopping-list-guide]", 0
+    assert_select "[data-testid=shopping-list-unpurchased-empty]", 1
+    assert_select "[data-testid=shopping-list-purchased-empty]", 0
+  end
+
+  test "/shopping_list with only unpurchased items shows the purchased empty state without the guide" do
+    ShoppingListItem.purchased.delete_all
+
+    get shopping_list_items_path
+
+    assert_select "[data-testid=shopping-list-guide]", 0
+    assert_select "[data-testid=shopping-list-unpurchased-empty]", 0
+    assert_select "[data-testid=shopping-list-purchased-empty]", 1
+  end
 end

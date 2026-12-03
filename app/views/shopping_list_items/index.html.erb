@@ -3,10 +3,21 @@
 <div data-testid="shopping-list-root" class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col relative pb-28 max-w-md mx-auto">
   <%= render "header" %>
   <main data-testid="shopping-list" class="flex-1 px-4 py-4 flex flex-col gap-6">
+    <% if @unpurchased.empty? && @purchased.empty? %>
+      <%# 両方空: 追加の方法を案内する（TICKET-018） %>
+      <%= render "shared/empty_state",
+            testid: "shopping-list-guide",
+            icon: "shopping_cart",
+            title: "買い物リストは空です",
+            description: "品目の詳細画面の「買い物に追加」や、ホームの「補充が必要なもの」から追加できます",
+            action: { label: "備蓄一覧を見る", path: stocks_path, icon: "inventory_2" } %>
+    <% end %>
     <%= render "section", key: "unpurchased", title: "未購入", entries: @unpurchased,
-                          count_label: "#{@unpurchased.size}件", empty_message: "買うものはありません" %>
+                          count_label: "#{@unpurchased.size}件", empty_message: "買うものはありません",
+                          empty_icon: "remove_shopping_cart" %>
     <%= render "section", key: "purchased", title: "購入済み", entries: @purchased,
-                          count_label: nil, empty_message: "購入済みの項目はまだありません" %>
+                          count_label: nil, empty_message: "購入済みの項目はまだありません",
+                          empty_icon: "history" %>
   </main>
   <%= render "bottom_nav" %>
 </div>
