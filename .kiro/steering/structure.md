@@ -80,6 +80,8 @@ MVP の中心ドメインは備蓄アイテムと収納構造：
 - **Concerns**: 共通機能は `app/models/concerns/` や `app/controllers/concerns/` に抽出
 - **Service Objects**: 複雑なビジネスロジックは `app/services/` に分離（必要に応じて作成）
 - **View 分割**: 画面単位（home / items / shopping）でコントローラと view を対応させ、共通 UI は partial に抽出
+- **Presenter（表示データ）**: 画面固有の表示データは `app/presenters/` に置く（例: `HomeDashboard`）。view には ActiveRecord ではなく `Data.define` の不変な値オブジェクトを渡し、表示ラベル（「残りN日」など）はそこで組み立てる。partial には locals で渡し、インスタンス変数を参照しない
+- **差し替え可能なデータソース**: presenter はデータソース（決まったメソッドに応答するオブジェクト）を受け取る。デモ用の固定データ（例: `HomeDashboard::DemoSource`）と実モデル由来のデータソースは同じ契約を満たし、コントローラの 1 行で切り替える
 
 ---
 _Document patterns, not file trees. New files following patterns shouldn't require updates_
