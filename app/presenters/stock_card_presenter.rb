@@ -7,7 +7,7 @@
 class StockCardPresenter
   DETAIL_URL_PLACEHOLDER = "#" # 詳細画面は TICKET-008
   DEFAULT_LOCATION_ICON = "location_on"
-  NO_LOCATION_LABEL = HomeDashboard::UNSET_LOCATION_LABEL
+  NO_LOCATION_LABEL = LocationLabel::UNSET
   LOCATION_SEPARATOR = " / "
 
   # @param stock [Stock] item を持つ Stock（未保存でもよい）
