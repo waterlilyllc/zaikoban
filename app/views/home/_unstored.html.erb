@@ -1,5 +1,5 @@
 <%# locals: stocks - Array<HomeDashboard::UnstoredStock> %>
-<%= render layout: "home/section", locals: { testid: "home-unstored", title: "しまい待ち", items: stocks, see_all_path: stocks_path(filter: "unstored"), item_path: ->(stock) { stock_path(stock.id) } } do |stock| %>
+<%= render layout: "home/section", locals: { testid: "home-unstored", title: "しまい待ち", items: stocks, see_all_path: stocks_path(filter: "unstored"), item_path: ->(stock) { item_or_stocks_path(stock.id) } } do |stock| %>
   <article data-testid="unstored-card" class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 transition-colors hover:bg-surface-container-low">
     <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-tertiary-fixed text-on-tertiary-fixed">
       <%= icon "move_to_inbox" %>

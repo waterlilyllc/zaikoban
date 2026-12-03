@@ -5,7 +5,7 @@
 # 数量・期限の表記規則はホーム画面と共通のフォーマッタ（QuantityLabel /
 # ExpiryLabel）に委譲する。
 class StockCardPresenter
-  DETAIL_URL_PLACEHOLDER = "#" # 詳細画面は TICKET-008
+  DETAIL_URL_PLACEHOLDER = "#" # 品目が未保存（ダミーデータ）のときの詳細リンク
   DEFAULT_LOCATION_ICON = "location_on"
   NO_LOCATION_LABEL = LocationLabel::UNSET
   LOCATION_SEPARATOR = " / "
@@ -24,8 +24,10 @@ class StockCardPresenter
     stock.item.name
   end
 
+  # 品目が保存済みならアイテム詳細（/items/:id、TICKET-008）、未保存なら "#"
   def url
-    DETAIL_URL_PLACEHOLDER
+    item = stock.item
+    item&.persisted? ? Rails.application.routes.url_helpers.item_path(item) : DETAIL_URL_PLACEHOLDER
   end
 
   # 画像カラムが無いため常に nil（カードはプレースホルダ枠を表示する）
