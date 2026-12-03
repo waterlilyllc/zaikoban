@@ -39,7 +39,7 @@
 - **Option A: 行ごとに `StockCardPresenter.new(stock).location_name` を使う**。Pros: 規則を重複させない。Cons: 「カード」用の presenter に依存する。Programmer C の並行変更の影響を受ける。
 - **Option B: 行の presenter に同じ規則を実装する**。Cons: 規則（数行）が重複する。
 - **Option C: 規則を共通モジュール（例: `LocationLabel`）に抽出し、両方から使う**。Cons: `StockCardPresenter` の変更が必要で、`url` 以外は触らない約束に反する。
-- → 当面は **Option B**。重複を解消する共通化（Option C）は、TICKET-007 のマージ後に提案する（PR に記載）。
+- → 当面は **Option B**。TICKET-007（PR #42）で文言だけが `LocationLabel::UNSET` に共通化されたため、行ではそれを使う。「場所 / 箱」の連結規則の共通化（Option C）は、後続で提案する。
 
 ### ホームのデモカードの遷移先
 - **Option A: `item_path(demo_id)`**。Cons: 空の DB では 404、シード済みの DB では無関係な品目に遷移し、デモとして誤解を招く。TICKET-004 の「全リンクが 200」の保証も崩れる。
@@ -64,7 +64,7 @@
 ## Implementation Validation（validate-impl）
 - **判定: GO**
 - タスク: 15 / 15 完了
-- テスト: 全体 402 runs / 1440 assertions / 0 failures / 0 errors
+- テスト: 全体 432 runs（origin/master への rebase 後） / 0 failures / 0 errors
 - 要件の追跡（すべて実装とテストに対応している）:
   - Req 1: `ItemsController`、ルーティング、items_controller_test
   - Req 2–3: `ItemDetailPresenter` / `BreakdownRow`、items/_header / _breakdown / _breakdown_row

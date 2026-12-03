@@ -170,4 +170,19 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
       assert_includes button["class"].split, FOCUS_RING
     end
   end
+
+  # --- 4.1 一覧カードからの導線 ---
+
+  test "stock list cards link to the item detail and every link resolves" do
+    get stocks_path
+
+    hrefs = css_select("a[data-testid=stock-card-link]").map { |a| a["href"] }
+    assert_includes hrefs, item_path(items(:milk))
+    assert(hrefs.all? { |href| href.match?(%r{\A/items/\d+\z}) }, hrefs.inspect)
+
+    hrefs.uniq.each do |href|
+      get href
+      assert_response :success, href
+    end
+  end
 end

@@ -31,7 +31,7 @@ class ItemDetailPresenter
 
       new(
         stock_id: stock.id,
-        location_name: names.any? ? names.join(LOCATION_SEPARATOR) : HomeDashboard::UNSET_LOCATION_LABEL,
+        location_name: names.any? ? names.join(LOCATION_SEPARATOR) : LocationLabel::UNSET,
         location_icon: location&.icon.presence || DEFAULT_LOCATION_ICON,
         quantity_label: QuantityLabel.call(stock.quantity, unit, fractions: true),
         expires_on: stock.expires_on,

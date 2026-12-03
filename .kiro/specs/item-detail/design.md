@@ -168,7 +168,7 @@ BreakdownRow = Data.define(:stock_id, :location_name, :location_icon, :quantity_
 
 - `location_name`:
   - `「場所 / 箱」`、または場所だけの名前。
-  - どちらも無ければ `HomeDashboard::UNSET_LOCATION_LABEL`（「場所未設定」）。
+  - どちらも無ければ `LocationLabel::UNSET`（「場所未設定」）。
   - 場所が nil で箱がある場合は、箱の所属場所を使う。規則は `StockCardPresenter#location_name` と同じ。重複の解消（共通化）は TICKET-007 のマージ後に提案する（research.md）。
 - `location_icon`: 場所の icon。無ければ `"location_on"`。
 - `expiry_label` / `expiry_tone`: 期限なしの在庫では nil（行にはバッジを出さない）。
