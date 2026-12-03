@@ -1,0 +1,69 @@
+<%#
+  追加フォームの場所・箱の入力（TICKET-013）。既存の名前を datalist で候補に出し、
+  無い名前は登録時に作成される（StockRegistration）。
+
+  locals:
+    f            - FormBuilder
+    registration - StockRegistration
+    locations    - Array<Location>（名前順）
+    boxes        - Array<Box>（location を読み込み済み、名前順）
+    label_classes, optional - _form と共有の見た目
+
+  箱の候補（段階的な強化）:
+    JS なし: #stock-box-options（全部の箱。表示は「場所 / 箱」、値は箱の名前）
+    JS あり: 場所の入力値が既存の場所と一致したら、箱の入力の list を
+             その場所の datalist（data-location-name）に切り替える。一致しなければ全部に戻す。
+%>
+<div>
+  <%= f.label :location_name, class: label_classes do %>場所<%= optional %><% end %>
+  <%= f.text_field :location_name, list: "stock-location-options", maxlength: StockRegistration::PLACE_NAME_MAX, autocomplete: "off", placeholder: "例: 冷蔵庫",
+        data: { location_input: true }, **stock_field_options(registration, :location_name, hint_id: "stock_location_name_hint") %>
+  <p id="stock_location_name_hint" class="mt-1 text-xs font-medium text-on-surface-variant">候補から選ぶか、新しい名前を入力すると追加されます</p>
+  <%= render "field_error", registration:, attribute: :location_name %>
+  <datalist id="stock-location-options">
+    <% locations.each do |location| %>
+      <option value="<%= location.name %>"></option>
+    <% end %>
+  </datalist>
+</div>
+
+<div>
+  <%= f.label :box_name, class: label_classes do %>箱<%= optional %><% end %>
+  <%= f.text_field :box_name, list: "stock-box-options", maxlength: StockRegistration::PLACE_NAME_MAX, autocomplete: "off", placeholder: "例: 防災ボックス",
+        data: { box_input: true }, **stock_field_options(registration, :box_name, hint_id: "stock_box_name_hint") %>
+  <p id="stock_box_name_hint" class="mt-1 text-xs font-medium text-on-surface-variant">場所を入力すると、その場所の箱が候補になります。新しい名前は場所に追加されます</p>
+  <%= render "field_error", registration:, attribute: :box_name %>
+  <datalist id="stock-box-options">
+    <% boxes.each do |box| %>
+      <option value="<%= box.name %>"><%= box.location.name %> / <%= box.name %></option>
+    <% end %>
+  </datalist>
+  <% boxes.group_by(&:location).each do |location, location_boxes| %>
+    <datalist id="stock-box-options-<%= location.id %>" data-location-name="<%= location.name %>">
+      <% location_boxes.each do |box| %>
+        <option value="<%= box.name %>"></option>
+      <% end %>
+    </datalist>
+  <% end %>
+</div>
+
+<%= javascript_tag nonce: true do %>
+  (function () {
+    var locationInput = document.querySelector("[data-location-input]");
+    var boxInput = document.querySelector("[data-box-input]");
+    if (!locationInput || !boxInput) return;
+    var allBoxes = "stock-box-options";
+    function narrow() {
+      var name = locationInput.value.replace(/^[\s　]+|[\s　]+$/g, "");
+      var lists = document.querySelectorAll("datalist[data-location-name]");
+      var listId = allBoxes;
+      for (var i = 0; i < lists.length; i++) {
+        if (lists[i].getAttribute("data-location-name") === name) { listId = lists[i].id; break; }
+      }
+      boxInput.setAttribute("list", listId);
+    }
+    locationInput.addEventListener("input", narrow);
+    locationInput.addEventListener("change", narrow);
+    narrow();
+  })();
+<% end %>

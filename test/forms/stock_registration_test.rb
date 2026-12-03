@@ -4,7 +4,7 @@ class StockRegistrationTest < ActiveSupport::TestCase
   fixtures :all
 
   def build(**overrides)
-    StockRegistration.new({ name: "缶詰", quantity: "3", unit: "個", expires_on: "", location_id: "", box_id: "" }.merge(overrides))
+    StockRegistration.new({ name: "缶詰", quantity: "3", unit: "個", expires_on: "", location_name: "", box_name: "" }.merge(overrides))
   end
 
   def errors_for(registration, attr)
@@ -53,7 +53,13 @@ class StockRegistrationTest < ActiveSupport::TestCase
     "1/2" => "量は数字で入力してください",
     "-0.01" => "量は0以上で入力してください",
     "100000000" => "量が大きすぎます",
-    "1.005" => "量は小数第2位までで入力してください"
+    "1.005" => "量は小数第2位までで入力してください",
+    # TICKET-013: 全角は半角に正規化する
+    "１２" => nil,
+    "２．５" => nil,
+    "　３　" => nil,
+    "－１" => "量は0以上で入力してください",
+    "１／２" => "量は数字で入力してください"
   }.each do |input, message|
     test "quantity #{input.inspect} is #{message || "valid"}" do
       errors = errors_for(build(quantity: input), :quantity)
@@ -64,6 +70,7 @@ class StockRegistrationTest < ActiveSupport::TestCase
   test "quantity_value converts to BigDecimal" do
     assert_equal BigDecimal("1.5"), build(quantity: " 1.5 ").quantity_value
     assert_nil build(quantity: "abc").quantity_value
+    assert_equal BigDecimal("2.5"), build(quantity: "２．５").quantity_value
   end
 
   test "unit length boundary is 10 characters and unit is optional" do
@@ -86,26 +93,38 @@ class StockRegistrationTest < ActiveSupport::TestCase
     assert_empty errors_for(build(expires_on: "2000-01-01"), :expires_on)
   end
 
-  test "location and box must exist" do
-    assert_equal ["場所が見つかりません"], errors_for(build(location_id: "0"), :location_id)
-    assert_equal ["箱が見つかりません"], errors_for(build(box_id: "0"), :box_id)
+  # --- TICKET-013: 場所・箱の名前 ---
+
+  test "location and box names are limited to 50 characters" do
+    assert_empty errors_for(build(location_name: "あ" * 50), :location_name)
+    assert_equal ["場所は50文字以内で入力してください"], errors_for(build(location_name: "あ" * 51), :location_name)
+    assert_empty errors_for(build(location_name: "物置", box_name: "い" * 50), :box_name)
+    assert_equal ["箱は50文字以内で入力してください"], errors_for(build(location_name: "物置", box_name: "い" * 51), :box_name)
   end
 
-  test "box must belong to the selected location" do
-    registration = build(location_id: locations(:fridge).id.to_s, box_id: boxes(:pantry_food_box).id.to_s)
-    assert_equal ["箱は選んだ場所にあるものを選んでください"], errors_for(registration, :box_id)
+  test "a box name alone is valid when exactly one box has that name" do
+    assert build(box_name: " 防災ボックス ").valid?
   end
 
-  test "box with its own location is valid" do
-    registration = build(location_id: locations(:pantry).id.to_s, box_id: boxes(:pantry_food_box).id.to_s)
-    assert registration.valid?, registration.errors.full_messages.inspect
+  test "a box name alone that does not exist asks for a location" do
+    assert_equal ["新しい箱を作るときは場所も入力してください"], errors_for(build(box_name: "新しい箱"), :box_name)
+  end
+
+  test "a box name alone shared by several locations asks for a location" do
+    Box.create!(name: "防災ボックス", location: locations(:fridge))
+    assert_equal ["同じ名前の箱が複数の場所にあります。場所も入力してください"], errors_for(build(box_name: "防災ボックス"), :box_name)
+  end
+
+  test "any box name is valid together with a location name" do
+    assert build(location_name: "冷蔵庫", box_name: "防災ボックス").valid?
+    assert build(location_name: "新しい物置", box_name: "新しい箱").valid?
   end
 
   # --- 1.2 登録 ---
 
   test "save creates a new item with the unit and a stock" do
     registration = build(name: " 缶詰 ", quantity: "2.5", unit: "缶", expires_on: "2027-01-10",
-                         location_id: locations(:pantry).id.to_s)
+                         location_name: "パントリー")
 
     assert_difference -> { Item.count } => 1, -> { Stock.count } => 1 do
       assert registration.save
@@ -145,11 +164,69 @@ class StockRegistrationTest < ActiveSupport::TestCase
     assert_nil registration.item.unit
   end
 
-  test "box only fills the location from the box" do
-    registration = build(box_id: boxes(:closet_disaster_box).id.to_s)
+  test "existing location is reused by normalized name" do
+    registration = build(location_name: "　冷蔵庫 ")
+    assert_no_difference -> { Location.count } do
+      assert registration.save
+    end
+    assert_equal locations(:fridge), registration.stock.location
+    assert_not registration.created_location?
+    assert_nil registration.stock.box
+  end
+
+  test "unknown location name creates a location" do
+    registration = build(location_name: " 物置 ")
+    assert_difference -> { Location.count } => 1 do
+      assert registration.save
+    end
+    assert_equal "物置", registration.stock.location.name
+    assert registration.created_location?
+    assert_not registration.created_box?
+  end
+
+  test "existing box in the location is reused" do
+    registration = build(location_name: "パントリー", box_name: "食品ストック箱")
+    assert_no_difference %w[Location.count Box.count] do
+      assert registration.save
+    end
+    assert_equal boxes(:pantry_food_box), registration.stock.box
+    assert_equal locations(:pantry), registration.stock.location
+  end
+
+  test "box is looked up inside the given location and created there if missing" do
+    # 防災ボックスは押し入れにあるが、冷蔵庫には無い → 冷蔵庫に新しく作る
+    registration = build(location_name: "冷蔵庫", box_name: "防災ボックス")
+    assert_difference -> { Box.count } => 1 do
+      assert registration.save
+    end
+    box = registration.stock.box
+    assert_equal locations(:fridge), box.location
+    assert_equal "防災ボックス", box.name
+    assert registration.created_box?
+  end
+
+  test "new location and new box are both created" do
+    registration = build(location_name: "物置", box_name: "工具箱")
+    assert_difference -> { Location.count } => 1, -> { Box.count } => 1 do
+      assert registration.save
+    end
+    assert_equal "物置", registration.stock.box.location.name
+    assert_equal registration.stock.location, registration.stock.box.location
+  end
+
+  test "box name alone uses that box and its location" do
+    registration = build(box_name: "防災ボックス")
     assert registration.save
     assert_equal locations(:closet), registration.stock.location
     assert_equal boxes(:closet_disaster_box), registration.stock.box
+  end
+
+  test "created_summary describes newly created places" do
+    assert_nil build.tap(&:save).created_summary
+    assert_nil build(location_name: "冷蔵庫").tap(&:save).created_summary
+    assert_equal "新しい場所「物置」を追加", build(location_name: "物置").tap(&:save).created_summary
+    assert_equal "新しい箱「卵ケース」を追加", build(name: "卵", location_name: "冷蔵庫", box_name: "卵ケース").tap(&:save).created_summary
+    assert_equal "新しい場所「納屋」・箱「棚A」を追加", build(name: "釘", location_name: "納屋", box_name: "棚A").tap(&:save).created_summary
   end
 
   test "save returns false and writes nothing when invalid" do
@@ -167,14 +244,15 @@ class StockRegistrationTest < ActiveSupport::TestCase
 
       def stock_attributes = super.merge(quantity: -1)
     end
-    registration = failing.new(name: "ロールバック品", quantity: "1")
+    registration = failing.new(name: "ロールバック品", quantity: "1", location_name: "新しい物置", box_name: "新しい箱")
 
-    assert_no_difference %w[Item.count Stock.count] do
+    assert_no_difference %w[Item.count Stock.count Location.count Box.count] do
       assert_not registration.save
     end
     assert_predicate registration.errors[:quantity], :any?
     assert_nil Item.find_by(name: "ロールバック品")
     assert_nil registration.stock
+    assert_nil Location.find_by(name: "新しい物置")
   end
 
   test "a concurrent insert of the same name falls back to the existing item" do
@@ -191,5 +269,36 @@ class StockRegistrationTest < ActiveSupport::TestCase
     assert_equal 1, Item.where(name: "競合品").count
   ensure
     Item.singleton_class.send(:remove_method, :create!)
+  end
+
+  test "a concurrent insert of the same location falls back to the existing one" do
+    existing = nil
+    original = Location.method(:create!)
+    Location.define_singleton_method(:create!) do |*args, **kwargs|
+      existing = original.call(name: "競合の物置")
+      raise ActiveRecord::RecordNotUnique, "duplicate key"
+    end
+
+    registration = build(location_name: "競合の物置")
+    assert registration.save
+    assert_equal existing, registration.stock.location
+    assert_not registration.created_location?
+  ensure
+    Location.singleton_class.send(:remove_method, :create!)
+  end
+
+  test "a concurrent insert of the same box falls back to the existing one" do
+    existing = nil
+    original = Box.method(:create!)
+    Box.define_singleton_method(:create!) do |*args, **kwargs|
+      existing = original.call(name: "競合の箱", location: Location.find_by!(name: "冷蔵庫"))
+      raise ActiveRecord::RecordNotUnique, "duplicate key"
+    end
+
+    registration = build(location_name: "冷蔵庫", box_name: "競合の箱")
+    assert registration.save
+    assert_equal existing, registration.stock.box
+  ensure
+    Box.singleton_class.send(:remove_method, :create!)
   end
 end
