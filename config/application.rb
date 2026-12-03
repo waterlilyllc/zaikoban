@@ -33,7 +33,9 @@ module App
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # 表示・日付判定（期限の「残り N 日」、Date.current など）は日本時間で行う。
+    # DB への保存は UTC のまま（active_record.default_timezone は既定の :utc）。
+    config.time_zone = "Tokyo"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
