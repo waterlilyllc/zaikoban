@@ -4,13 +4,18 @@ class StocksViewTest < ActionView::TestCase
   fixtures :all
 
   StockCardStub = Struct.new(:name, :location_name, :location_icon, :image_url, :remaining_label,
-                             :expiry_label, :expiry_tone, :url, keyword_init: true)
+                             :expiry_badge, :level_badge, :url, keyword_init: true) do
+    def show_level_badge?
+      !level_badge.nil? && level_badge.tone != :enough
+    end
+  end
 
   # stocks/index は相対 partial 名（render "header" 等）を使うため、
   # StocksController 配下として描画されるよう controller_path を合わせる
   setup do
     controller.controller_path = "stocks"
     @search = StockSearch.new(nil)
+    @filter = StockFilter.new(nil)
     @autofocus_search = false
   end
 
@@ -21,8 +26,8 @@ class StocksViewTest < ActionView::TestCase
       location_icon: "kitchen",
       image_url: "/images/milk.jpg",
       remaining_label: "1/4",
-      expiry_label: "残り2日",
-      expiry_tone: :danger,
+      expiry_badge: StockStatus.expiry_badge(2),
+      level_badge: nil,
       url: nil,
       **overrides
     )
@@ -80,7 +85,7 @@ class StocksViewTest < ActionView::TestCase
       assert_select "span.material-symbols-outlined", text: "chevron_right"
       assert_select "span", text: "1/4"
       assert_select "span", text: "残り"
-      assert_select "[data-testid=stock-card-expiry]", "残り2日"
+      assert_select "[data-testid=stock-card-expiry]", text: /残り2日/
     end
   end
 
@@ -106,8 +111,8 @@ class StocksViewTest < ActionView::TestCase
     assert_select "[data-testid=stock-card-image-placeholder][aria-hidden=true]", 1
   end
 
-  test "stock card omits the expiry badge when expiry_label is nil" do
-    render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_label: nil) }
+  test "stock card omits the expiry badge when expiry_badge is nil" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_badge: nil) }
     assert_select "[data-testid=stock-card-expiry]", 0
   end
 
@@ -119,22 +124,31 @@ class StocksViewTest < ActionView::TestCase
 
   # --- TICKET-006 ---
 
-  {
-    danger: %w[bg-error-container text-on-error-container],
-    warning: %w[bg-tertiary-fixed text-on-tertiary-fixed],
-    normal: %w[bg-surface-container-high text-on-surface-variant]
-  }.each do |tone, classes|
-    test "expiry badge uses token colors for #{tone} tone" do
-      render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_tone: tone) }
-      assert_select "[data-testid=stock-card-expiry][data-tone=?]", tone.to_s do |badge|
-        classes.each { |c| assert_includes badge.first["class"].split, c }
+  # --- TICKET-019（共通の状態バッジ） ---
+
+  { -1 => :danger, 5 => :warning, 30 => :normal }.each do |days, tone|
+    test "expiry badge uses the shared status colors for #{tone} tone" do
+      badge = StockStatus.expiry_badge(days)
+      render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_badge: badge) }
+      assert_select "[data-testid=stock-card-expiry][data-kind=expiry][data-tone=?]", tone.to_s do |el|
+        classes = el.first["class"].split
+        badge.classes.split.each { |c| assert_includes classes, c }
+        assert_includes classes, "text-[10px]"
       end
+      assert_includes css_select("[data-testid=stock-card-expiry]").first.text, badge.text
     end
   end
 
-  test "expiry badge falls back to normal colors for an unknown tone" do
-    render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_tone: nil) }
-    assert_select "[data-testid=stock-card-expiry][class*=?]", "bg-surface-container-high"
+  test "stock card shows the level badge for out and low items" do
+    { [0, nil] => "在庫なし", [1, 2] => "残りわずか" }.each do |(total, threshold), text|
+      render partial: "stocks/stock_card", locals: { stock: build_stock(level_badge: StockStatus.level_badge(total:, threshold:)) }
+      assert_select "[data-testid=stock-card-level][data-kind=level]", text: /#{text}/
+    end
+  end
+
+  test "stock card hides the level badge when stock is enough" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock(level_badge: StockStatus.level_badge(total: 5, threshold: 1)) }
+    assert_select "[data-testid=stock-card-level]", 0
   end
 
   test "stock card shows the location icon given by the stock" do

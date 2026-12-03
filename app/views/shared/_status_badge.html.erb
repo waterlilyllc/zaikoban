@@ -1,0 +1,10 @@
+<%#
+  状態バッジ（StockStatus::Badge を描画する。文言は必ず表示し、アイコンは装飾扱い）
+
+  locals:
+    badge  - StockStatus::Badge
+    testid - String（任意。既定 "status-badge"）
+    size   - :md（既定、ホーム用 text-xs）/ :sm（一覧カード用 text-[10px]）
+%>
+<% size = local_assigns.fetch(:size, :md) %>
+<span data-testid="<%= local_assigns.fetch(:testid, "status-badge") %>" data-kind="<%= badge.kind %>" data-tone="<%= badge.tone %>" class="<%= token_list("inline-flex flex-shrink-0 items-center gap-1 rounded-md px-2.5 py-1 font-bold tracking-wide whitespace-nowrap", badge.classes, size == :sm ? "text-[10px]" : "text-xs") %>"><%= icon badge.icon, class: size == :sm ? "text-[12px]" : "text-[14px]" %><%= badge.text %></span>

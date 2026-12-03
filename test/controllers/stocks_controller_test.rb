@@ -237,7 +237,7 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     assert_select "article span", text: "冷蔵庫"
     assert_select "article span", text: "押し入れ / 防災ボックス"
     assert_select "article span", text: "1/4本"
-    assert_select "[data-testid=stock-card-expiry][data-tone=danger]", text: "残り2日"
+    assert_select "[data-testid=stock-card-expiry][data-tone=danger]", text: /残り2日/
     assert_select "a[data-testid=stock-card-link][aria-label=?]", "牛乳の詳細"
   end
 

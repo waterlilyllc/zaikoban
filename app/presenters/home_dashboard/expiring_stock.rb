@@ -22,6 +22,11 @@ class HomeDashboard
       ExpiryLabel.urgent?(days_left)
     end
 
+    # 期限の状態バッジ（一覧カードと共通の 3 段階、TICKET-019）
+    def expiry_badge
+      StockStatus.expiry_badge(days_left)
+    end
+
     def location_label
       location_name.presence || UNSET_LOCATION_LABEL
     end

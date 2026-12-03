@@ -1,7 +1,16 @@
-<%# 検索結果 0 件の空状態（「備蓄が無い」空状態とは区別する）。文言・導線の磨き込みは TICKET-018。locals: query - String %>
+<%#
+  検索・絞り込みの結果 0 件の空状態（「備蓄が無い」空状態とは区別する）。文言・導線の磨き込みは TICKET-018。
+
+  locals:
+    query        - String, nil  検索語（あれば文言に使う）
+    filter_label - String, nil  絞り込み条件名（検索語が無いときに文言に使う）
+  解除リンクは検索・絞り込みの両方を外す（/stocks）。
+%>
+<% query = local_assigns[:query] %>
+<% filter_label = local_assigns[:filter_label] %>
 <section data-testid="stock-list-no-results" class="bg-surface-container-lowest rounded-2xl p-8 flex flex-col items-center gap-3 text-center shadow-[0_8px_24px_-8px_rgba(47,52,48,0.04)]">
-  <%= icon "search_off", class: "text-on-surface-variant text-[40px]" %>
-  <p class="text-base font-bold text-on-surface break-all">「<%= query %>」に一致する備蓄はありません</p>
-  <p class="text-sm text-on-surface-variant font-medium">別のことばで探すか、検索をクリアしてください</p>
-  <%= link_to "検索をクリア", stocks_path, class: token_list("mt-1 px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-bold hover:bg-surface-variant transition-colors", focus_ring_class) %>
+  <%= icon query ? "search_off" : "filter_alt_off", class: "text-on-surface-variant text-[40px]" %>
+  <p class="text-base font-bold text-on-surface break-all">「<%= query || filter_label %>」に一致する備蓄はありません</p>
+  <p class="text-sm text-on-surface-variant font-medium"><%= query ? "別のことばで探すか、検索をクリアしてください" : "ほかの在庫は絞り込みを解除すると表示されます" %></p>
+  <%= link_to query ? "検索をクリア" : "絞り込みを解除", stocks_path, class: token_list("mt-1 px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-bold hover:bg-surface-variant transition-colors", focus_ring_class) %>
 </section>

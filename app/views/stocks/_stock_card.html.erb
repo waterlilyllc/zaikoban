@@ -8,8 +8,9 @@
               #location_icon   String       保管場所のアイコン名（Material Symbols）
               #image_url       String, nil  画像 URL（nil ならプレースホルダ枠）
               #remaining_label String       残量表示（例: "1/4"、"12ロール"）
-              #expiry_label    String, nil  期限バッジ（例: "残り2日"、nil なら非表示）
-              #expiry_tone     Symbol, nil  :danger / :warning / :normal（バッジ配色）
+              #expiry_badge    StockStatus::Badge, nil  期限バッジ（nil なら非表示）
+              #level_badge     StockStatus::Badge       在庫状態バッジ
+              #show_level_badge? Boolean                在庫なし・残りわずかのとき true
               #url             String, nil  詳細画面 URL（任意）
     url   - 詳細画面 URL（任意。stock.url より優先。どちらも無ければ "#"）
 
@@ -36,8 +37,15 @@
       <div class="flex items-end gap-1.5">
         <span class="font-headline font-bold text-2xl leading-none text-primary tracking-tight"><%= stock.remaining_label %></span>
         <span class="text-[11px] text-on-surface-variant font-medium pb-0.5">残り</span>
-        <% if stock.expiry_label.present? %>
-          <div data-testid="stock-card-expiry" data-tone="<%= stock.expiry_tone %>" class="ml-auto <%= expiry_badge_tone_classes(stock.expiry_tone) %> px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide"><%= stock.expiry_label %></div>
+        <% if stock.expiry_badge || stock.show_level_badge? %>
+          <div class="ml-auto flex flex-wrap justify-end gap-1">
+            <% if stock.show_level_badge? %>
+              <%= render "shared/status_badge", badge: stock.level_badge, testid: "stock-card-level", size: :sm %>
+            <% end %>
+            <% if stock.expiry_badge %>
+              <%= render "shared/status_badge", badge: stock.expiry_badge, testid: "stock-card-expiry", size: :sm %>
+            <% end %>
+          </div>
         <% end %>
       </div>
     </div>
