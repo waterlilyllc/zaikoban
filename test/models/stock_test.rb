@@ -1,8 +1,6 @@
 require "test_helper"
 
 class StockTest < ActiveSupport::TestCase
-  fixtures :all
-
   # --- 属性・バリデーション -------------------------------------------------
 
   test "アイテムと数量があれば有効（場所・箱・期限は任意）" do

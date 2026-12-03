@@ -1,8 +1,6 @@
 require "test_helper"
 
 class StocksControllerTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   test "/stocks resolves to stocks#index" do
     assert_routing "/stocks", controller: "stocks", action: "index"
   end

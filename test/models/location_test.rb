@@ -1,8 +1,6 @@
 require "test_helper"
 
 class LocationTest < ActiveSupport::TestCase
-  fixtures :all
-
   test "名前があれば有効" do
     assert Location.new(name: "玄関収納", icon: "door_front").valid?
   end

@@ -1,8 +1,6 @@
 require "test_helper"
 
 class ShoppingListItemTest < ActiveSupport::TestCase
-  fixtures :all
-
   # --- 属性・バリデーション -------------------------------------------------
 
   test "名前だけでも有効（アイテム紐づけ・数量は任意）" do

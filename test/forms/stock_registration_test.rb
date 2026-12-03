@@ -1,8 +1,6 @@
 require "test_helper"
 
 class StockRegistrationTest < ActiveSupport::TestCase
-  fixtures :all
-
   def build(**overrides)
     StockRegistration.new({ name: "缶詰", quantity: "3", unit: "個", expires_on: "", location_name: "", box_name: "" }.merge(overrides))
   end

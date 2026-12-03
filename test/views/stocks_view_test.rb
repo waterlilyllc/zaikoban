@@ -1,8 +1,6 @@
 require "test_helper"
 
 class StocksViewTest < ActionView::TestCase
-  fixtures :all
-
   StockCardStub = Struct.new(:name, :location_name, :location_icon, :image_url, :remaining_label,
                              :expiry_badge, :level_badge, :url, keyword_init: true) do
     def show_level_badge?

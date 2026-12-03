@@ -2,8 +2,6 @@ require "test_helper"
 
 # TICKET-008: アイテム詳細画面の表示値
 class ItemDetailPresenterTest < ActiveSupport::TestCase
-  fixtures :all
-
   def present(item_name, today: Date.current)
     item = Item.includes(stocks: [:location, { box: :location }]).find(items(item_name).id)
     ItemDetailPresenter.new(item, today:)

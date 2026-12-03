@@ -2,8 +2,6 @@ require "test_helper"
 require "minitest/mock"
 
 class ShoppingListItems::PurchasesControllerTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   # --- ルーティング ---------------------------------------------------------
 
   test "POST /shopping_list/:id/purchase は購入済みにする操作に解決する" do

@@ -1,8 +1,6 @@
 require "test_helper"
 
 class StockFilterTest < ActiveSupport::TestCase
-  fixtures :all
-
   TODAY = Date.new(2026, 12, 3)
 
   # --- 3.1 正規化 ---
