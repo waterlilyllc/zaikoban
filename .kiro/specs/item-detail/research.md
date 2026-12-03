@@ -64,7 +64,7 @@
 ## Implementation Validation（validate-impl）
 - **判定: GO**
 - タスク: 15 / 15 完了
-- テスト: 全体 475 runs / 1625 assertions（origin/master #43 への rebase と LocationLabel 共通化の後） / 0 failures / 0 errors
+- テスト: 全体 553 runs / 1878 assertions（origin/master #45 への rebase、StockStatus への移行の後） / 0 failures / 0 errors
 - 要件の追跡（すべて実装とテストに対応している）:
   - Req 1: `ItemsController`、ルーティング、items_controller_test
   - Req 2–3: `ItemDetailPresenter` / `BreakdownRow`、items/_header / _breakdown / _breakdown_row
@@ -74,3 +74,10 @@
   - Req 7: items_token_usage_test、フォーカス枠とエスケープのテスト
 - 設計との差分: なし
 - 補足（Req 8.4）: `StocksController` から削除したのは show アクションのみで、index には触れていない。`stocks/_placeholder` はコメントだけを更新した。
+
+## #45（TICKET-019 状態表示）への追従
+- #45 で `StocksHelper#expiry_badge_tone_classes` が削除され、共通の `StockStatus`（期限 3 段階、在庫 在庫なし / 残りわずか / 十分）と `shared/_status_badge` に置き換わった。git 上はコンフリクトしないが、view が未定義のメソッドを呼ぶため、master と #44 を合わせると 13 errors になる。
+- 対応:
+  - ヘッダーの期限は `StockStatus.expiry_badge`、要補充の表示は `StockStatus.level_badge`（常に表示）に置き換えた。内訳行の期限も `StockStatus.expiry_badge` にした。描画はすべて `shared/_status_badge` で行う。
+  - `ItemDetailPresenter` から独自の `expiry_label` / `expiry_tone` / `low_stock?` を、`BreakdownRow` から `expiry_label` / `expiry_tone` を削除した。
+- `StockCardPresenter` は、#45 の `expiry_badge` / `level_badge` と、本 PR の `url` / `LocationLabel.name` / `.icon` が、どちらも残る形で rebase された（重複や衝突は無い）。

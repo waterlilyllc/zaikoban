@@ -3,7 +3,7 @@
   locals:
     rows        - 行の配列。各行は row_partial が使うメソッドに応答すること
                   （既定の行は ItemDetailPresenter::BreakdownRow の
-                   location_name / location_icon / quantity_label / expiry_label / expiry_tone）
+                   location_name / location_icon / quantity_label / expiry_badge）
     row_partial - 1 行を描く partial（locals: row）。既定 "items/breakdown_row"
 %>
 <% row_partial = local_assigns.fetch(:row_partial, "items/breakdown_row") %>

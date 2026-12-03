@@ -2,7 +2,7 @@
 #
 # item は stocks / location / box.location を事前読み込み済みで渡す
 # （ItemsController#show）。読み込み済みなら、ここでは追加のクエリを出さない。
-# 数量・期限の表記規則は共通フォーマッタ（QuantityLabel / ExpiryLabel）に委譲する。
+# 数量の表記は QuantityLabel、期限・在庫の状態は StockStatus（TICKET-019）に委譲する。
 class ItemDetailPresenter
   NO_EXPIRY_LABEL = "期限なし"
   DEFAULT_CATEGORY_LABEL = Item::CATEGORY_LABELS[:other]
@@ -32,18 +32,17 @@ class ItemDetailPresenter
     QuantityLabel.call(item.total_quantity, item.unit, fractions: true)
   end
 
-  # 最も近い期限のラベル。期限付きの在庫が無ければ "期限なし"
-  def expiry_label
-    ExpiryLabel.text(days_until_earliest_expiry) || NO_EXPIRY_LABEL
+  # 最も近い期限の状態バッジ（StockStatus 共通ルール）。期限付きの在庫が無ければ nil
+  # （view は NO_EXPIRY_LABEL を表示する）
+  # @return [StockStatus::Badge, nil]
+  def expiry_badge
+    StockStatus.expiry_badge(days_until_earliest_expiry)
   end
 
-  # :danger / :warning / :normal。期限付きの在庫が無ければ nil
-  def expiry_tone
-    ExpiryLabel.tone(days_until_earliest_expiry)
-  end
-
-  def low_stock?
-    item.low_stock?
+  # 品目の在庫状態バッジ（在庫なし / 残りわずか / 十分。StockStatus 共通ルール、Item#low_stock? と一致）
+  # @return [StockStatus::Badge]
+  def level_badge
+    StockStatus.level_badge(total: item.total_quantity, threshold: item.low_stock_threshold)
   end
 
   # 内訳の行。期限の近い順、期限なしは最後（同順位は場所名 → stock id）

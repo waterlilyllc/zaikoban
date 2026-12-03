@@ -79,19 +79,35 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
       assert_select "h1", "牛乳"
       assert_select "[data-testid=item-detail-category]", "飲料"
       assert_select "[data-testid=item-detail-total]", text: /1 1\/4本/
-      assert_select "[data-testid=item-detail-expiry][data-tone=danger]", text: /残り2日/
-      assert_select "[data-testid=item-detail-low-stock]", 0
+      assert_select "[data-testid=item-detail-expiry][data-kind=expiry][data-tone=danger]", text: /残り2日/
+      assert_select "[data-testid=item-detail-level][data-kind=level][data-tone=enough]", text: /十分/
     end
   end
 
-  test "header shows 期限なし and the low-stock badge for an item without stocks" do
+  test "header shows 期限なし and the 在庫なし badge for an item without stocks" do
     get item_path(items(:rice))
 
     assert_select "[data-testid=item-detail-header]" do
       assert_select "[data-testid=item-detail-total]", text: /0kg/
-      assert_select "[data-testid=item-detail-expiry]", text: /期限なし/
-      assert_select "[data-testid=item-detail-low-stock]", text: /要補充/
+      assert_select "[data-testid=item-detail-expiry]", 0
+      assert_select "[data-testid=item-detail-no-expiry]", text: /期限なし/
+      assert_select "[data-testid=item-detail-level][data-tone=out]", text: /在庫なし/
     end
+  end
+
+  test "header shows 残りわずか when at or below the threshold" do
+    items(:water).update!(low_stock_threshold: 12)
+
+    get item_path(items(:water))
+
+    assert_select "[data-testid=item-detail-level][data-tone=low]", text: /残りわずか/
+  end
+
+  test "breakdown rows use the shared status badge" do
+    get item_path(items(:milk))
+
+    assert_select "[data-testid=item-breakdown-row] [data-testid=item-breakdown-expiry][data-kind=expiry]", 2
+    assert_select "[data-testid=item-breakdown-row] [data-testid=item-breakdown-expiry][data-tone=danger]", text: /残り2日/
   end
 
   test "headings keep h1 then h2 order" do

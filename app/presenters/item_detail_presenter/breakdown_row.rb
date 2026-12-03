@@ -2,7 +2,7 @@ class ItemDetailPresenter
   # 内訳リストの 1 行（items/_breakdown_row の locals `row`）。
   #
   # 行 partial が使う契約は location_name / location_icon / quantity_label /
-  # expiry_label / expiry_tone のみ。TICKET-009 は同じメソッドを持つ値
+  # expiry_badge のみ。TICKET-009 は同じメソッドを持つ値
   # （場所・箱ごとの小計など）を渡すか、行 partial を差し替えて拡張する。
   #
   # @!attribute stock_id [Integer, nil]
@@ -10,10 +10,9 @@ class ItemDetailPresenter
   # @!attribute location_icon [String] Material Symbols のアイコン名
   # @!attribute quantity_label [String] 数量 + 単位（分数表記）
   # @!attribute expires_on [Date, nil]
-  # @!attribute expiry_label [String, nil] 期限なしは nil
-  # @!attribute expiry_tone [Symbol, nil] 期限なしは nil
+  # @!attribute expiry_badge [StockStatus::Badge, nil] 期限なしは nil
   BreakdownRow = Data.define(:stock_id, :location_name, :location_icon, :quantity_label,
-                             :expires_on, :expiry_label, :expiry_tone)
+                             :expires_on, :expiry_badge)
 
   class BreakdownRow
     # @param stock [Stock]
@@ -21,16 +20,13 @@ class ItemDetailPresenter
     # @param today [Date]
     # @return [BreakdownRow]
     def self.from(stock, unit:, today:)
-      days_left = ExpiryLabel.days_until(stock.expires_on, today:)
-
       new(
         stock_id: stock.id,
         location_name: LocationLabel.name(stock),
         location_icon: LocationLabel.icon(stock),
         quantity_label: QuantityLabel.call(stock.quantity, unit, fractions: true),
         expires_on: stock.expires_on,
-        expiry_label: ExpiryLabel.text(days_left),
-        expiry_tone: ExpiryLabel.tone(days_left)
+        expiry_badge: StockStatus.expiry_badge(ExpiryLabel.days_until(stock.expires_on, today:))
       )
     end
   end

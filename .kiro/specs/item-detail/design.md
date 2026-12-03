@@ -28,7 +28,7 @@
 
 ### Existing Architecture Analysis
 - presenter（`app/presenters/`）は、モデルや値から表示用の値を作り、view は locals だけで描画する（steering の structure.md）。
-- 数量と期限の表記規則は、共通の `QuantityLabel` / `ExpiryLabel` に集約されている。期限バッジの配色は `StocksHelper#expiry_badge_tone_classes` にある。
+- 数量と期限の表記規則は、共通の `QuantityLabel` / `ExpiryLabel` に集約されている。期限・在庫の状態とバッジの見た目は、TICKET-019（#45）の `StockStatus` と `shared/_status_badge` に集約されている（`StocksHelper` は #45 で削除された）。
 - `Item#total_quantity` / `#earliest_expires_on` / `#low_stock?` は、`stocks.loaded?` のときメモリ上で計算する。
 
 ### Architecture Pattern & Boundary Map
@@ -46,7 +46,8 @@ graph TB
   V --> B[items/_breakdown]
   B --> R[items/_breakdown_row]
   V --> A[items/_actions]
-  H --> SH[StocksHelper#expiry_badge_tone_classes]
+  H --> SB[shared/_status_badge]
+  P --> SS[StockStatus]
   A --> IH[ItemsHelper::ITEM_ACTIONS]
   Home[home/_expiring _restock _unstored] --> IH2[ItemsHelper#item_or_stocks_path]
   Card[StockCardPresenter#url] --> RH[url_helpers.item_path]
@@ -152,9 +153,8 @@ class ItemDetailPresenter
   def name          # => String
   def category_label # => String  Item::CATEGORY_LABELS（未知の値は「その他」）
   def total_quantity_label # => String  QuantityLabel.call(item.total_quantity, item.unit, fractions: true)
-  def expiry_label  # => String  ExpiryLabel.text(最も近い期限までの日数) || NO_EXPIRY_LABEL
-  def expiry_tone   # => Symbol, nil  ExpiryLabel.tone(...)。期限なしは nil
-  def low_stock?    # => Boolean  item.low_stock?
+  def expiry_badge  # => StockStatus::Badge, nil  StockStatus.expiry_badge(最も近い期限までの日数)。期限なしは nil（view は NO_EXPIRY_LABEL を出す）
+  def level_badge   # => StockStatus::Badge  StockStatus.level_badge(total:, threshold:)（在庫なし / 残りわずか / 十分）
   def breakdown_rows # => Array<BreakdownRow>  期限の近い順。期限なしは最後、同順位は場所名、stock id の順
 end
 ```
@@ -162,14 +162,14 @@ end
 ### ItemDetailPresenter::BreakdownRow
 
 ```ruby
-BreakdownRow = Data.define(:stock_id, :location_name, :location_icon, :quantity_label, :expires_on, :expiry_label, :expiry_tone)
+BreakdownRow = Data.define(:stock_id, :location_name, :location_icon, :quantity_label, :expires_on, :expiry_badge)
 # self.from(stock, unit:, today:) => BreakdownRow
 ```
 
 - `location_name` / `location_icon`: 共通の `LocationLabel.name(stock)` / `LocationLabel.icon(stock)` を使う。`StockCardPresenter` も同じものを使う。
   - 名前は「場所 / 箱」、または場所だけの名前。どちらも無ければ `LocationLabel::UNSET`（「場所未設定」）。場所が nil で箱がある場合は、箱の所属場所を使う。
   - アイコンは場所の icon。無ければ `"location_on"`。
-- `expiry_label` / `expiry_tone`: 期限なしの在庫では nil（行にはバッジを出さない）。
+- `expiry_badge`: `StockStatus.expiry_badge` の値。期限なしの在庫では nil（行にはバッジを出さない）。
 
 ### ItemsHelper
 
@@ -193,12 +193,12 @@ end
 | ファイル | locals | 役割 |
 |---|---|---|
 | `items/show.html.erb` | `@detail` | `content_for :title`、ルート `data-testid="item-detail"`、戻るリンク、各 partial |
-| `items/_header.html.erb` | `detail:` | h1 品名、カテゴリ、合計量、期限バッジ（`data-tone`）、要補充バッジ |
+| `items/_header.html.erb` | `detail:` | h1 品名、カテゴリ、合計量、期限バッジと在庫状態バッジ（どちらも `shared/_status_badge`）。期限なしは「期限なし」のテキスト |
 | `items/_breakdown.html.erb` | `rows:`, `row_partial: "items/breakdown_row"` | h2「内訳」、`ul` または空状態 `data-testid="item-breakdown-empty"` |
 | `items/_breakdown_row.html.erb` | `row:` | `li data-testid="item-breakdown-row"`：場所アイコン＋場所名、数量、期限バッジ |
 | `items/_actions.html.erb` | `item_id:`, `actions: ItemsHelper::ITEM_ACTIONS` | h2（視覚的に隠す）「操作」、3 ボタン、準備中の注記 |
 
-**行の契約（TICKET-009 の拡張用）**: `_breakdown_row` が使うのは `location_name`, `location_icon`, `quantity_label`, `expiry_label`, `expiry_tone` だけである。009 は、同じメソッドを持つ値（例: 箱ごとの小計）を渡すか、`row_partial:` を差し替える。
+**行の契約（TICKET-009 の拡張用）**: `_breakdown_row` が使うのは `location_name`, `location_icon`, `quantity_label`, `expiry_badge` だけである。009 は、同じメソッドを持つ値（例: 箱ごとの小計）を渡すか、`row_partial:` を差し替える。
 
 **アクションボタンのマークアップ**:
 ```html
@@ -243,7 +243,7 @@ end
 |---|---|
 | 存在しない id | 404（`RecordNotFound`） |
 | 数字でない id（`/items/abc`） | 404 |
-| 在庫 0 件 | 合計量は「0<単位>」、期限は「期限なし」、内訳は空状態、要補充（`low_stock?` が true）を表示 |
+| 在庫 0 件 | 合計量は「0<単位>」、期限は「期限なし」、内訳は空状態、在庫状態は「在庫なし」を表示 |
 | 単位 nil | 数量だけを表示（`QuantityLabel` の仕様） |
 | 期限切れの在庫 | 「期限切れ」、配色は danger |
 | 場所・箱が無い | 「場所未設定」、アイコンは `location_on` |
@@ -255,7 +255,7 @@ end
   - 見出しは h1（品名）→ h2（内訳 / 操作）の順にする。
   - 戻るリンクはアイコンだけなので、`aria-label="備蓄一覧へ戻る"` を付ける。
   - 全リンクに `focus_ring_class` を付ける。ボタンにも同じフォーカス枠を付ける。
-  - 状態（期限・要補充）は色とテキストの両方で示す。
+  - 状態（期限・在庫）は `shared/_status_badge` で、色とテキストの両方で示す。
   - アイコンは `aria-hidden`（`icon` ヘルパの既定）にする。
   - 合計量は `dl` / `dt` / `dd` で、ラベルと値を対応付ける。
 - **性能**: クエリ数は在庫件数に依存しない（N+1 なし）。並び替えと集計はメモリ上で行う。
@@ -271,7 +271,7 @@ end
 
 - **Unit**:
   - `test/presenters/item_detail_presenter_test.rb`（フィクスチャ milk / water / rice / tissue）
-    - 合計量 `1 1/4本`、カテゴリ「飲料」、期限「残り2日」と :danger、要補充
+    - 合計量 `1 1/4本`、カテゴリ「飲料」、期限バッジ（残り2日、:danger）、在庫状態バッジ（十分 / 残りわずか / 在庫なし）
     - 在庫 0 件のときの各値
     - 期限なしの扱い
     - 行の並び順と場所名（「押し入れ / 防災ボックス」、場所未設定）

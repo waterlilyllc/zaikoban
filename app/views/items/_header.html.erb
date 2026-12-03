@@ -1,9 +1,9 @@
 <%#
   詳細画面のヘッダー（TICKET-008）。
   locals:
-    detail - #name / #category_label / #total_quantity_label / #expiry_label /
-             #expiry_tone（Symbol, nil）/ #low_stock?
-  状態（期限・要補充）は色だけでなくテキストでも示す。
+    detail - #name / #category_label / #total_quantity_label /
+             #expiry_badge（StockStatus::Badge, nil）/ #level_badge（StockStatus::Badge）
+  状態（期限・在庫）は共通の shared/_status_badge で、色だけでなく文言でも示す。
 %>
 <section data-testid="item-detail-header" class="flex flex-col gap-4 rounded-2xl bg-surface-container-lowest p-4">
   <div class="flex flex-col gap-1">
@@ -18,13 +18,16 @@
     <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-3">
       <dt class="text-xs text-on-surface-variant">最も近い期限</dt>
       <dd>
-        <span data-testid="item-detail-expiry" data-tone="<%= detail.expiry_tone %>" class="inline-block rounded-md px-2.5 py-1 text-sm font-bold <%= expiry_badge_tone_classes(detail.expiry_tone) %>"><%= detail.expiry_label %></span>
+        <% if detail.expiry_badge %>
+          <%= render "shared/status_badge", badge: detail.expiry_badge, testid: "item-detail-expiry" %>
+        <% else %>
+          <span data-testid="item-detail-no-expiry" class="text-sm font-bold text-on-surface-variant"><%= ItemDetailPresenter::NO_EXPIRY_LABEL %></span>
+        <% end %>
       </dd>
     </div>
   </dl>
-  <% if detail.low_stock? %>
-    <p data-testid="item-detail-low-stock" class="flex items-center gap-1 self-start rounded-md bg-error-container px-2.5 py-1 text-sm font-bold text-on-error-container">
-      <%= icon "warning", class: "text-base" %>要補充
-    </p>
-  <% end %>
+  <div class="flex items-center gap-2">
+    <span class="text-xs text-on-surface-variant">在庫の状態</span>
+    <%= render "shared/status_badge", badge: detail.level_badge, testid: "item-detail-level" %>
+  </div>
 </section>

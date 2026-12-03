@@ -46,19 +46,17 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     assert_equal "3", row_for(stocks(:tissue_no_expiry), unit: nil).quantity_label
   end
 
-  test "row has expiry label and tone" do
+  test "row has the shared expiry badge" do
     row = row_for(stocks(:milk_fridge_opened))
 
-    assert_equal "残り2日", row.expiry_label
-    assert_equal :danger, row.expiry_tone
+    assert_equal StockStatus.expiry_badge(2), row.expiry_badge
     assert_equal Date.current + 2, row.expires_on
   end
 
-  test "row without expiry has nil label and tone" do
+  test "row without expiry has no badge" do
     row = row_for(stocks(:tissue_no_expiry), unit: "箱")
 
-    assert_nil row.expiry_label
-    assert_nil row.expiry_tone
+    assert_nil row.expiry_badge
     assert_nil row.expires_on
   end
 
@@ -71,39 +69,41 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     assert_equal "牛乳", detail.name
     assert_equal "飲料", detail.category_label
     assert_equal "1 1/4本", detail.total_quantity_label
-    assert_equal "残り2日", detail.expiry_label
-    assert_equal :danger, detail.expiry_tone
-    assert_not detail.low_stock?
+    assert_equal StockStatus.expiry_badge(2), detail.expiry_badge
+    assert_equal :enough, detail.level_badge.tone
   end
 
-  test "item without expiry shows 期限なし and no tone" do
+  test "item without expiry has no expiry badge" do
     detail = present(:tissue)
 
-    assert_equal "期限なし", detail.expiry_label
-    assert_nil detail.expiry_tone
+    assert_nil detail.expiry_badge
   end
 
   test "item without stocks" do
     detail = present(:rice)
 
     assert_equal "0kg", detail.total_quantity_label
-    assert_equal "期限なし", detail.expiry_label
+    assert_nil detail.expiry_badge
     assert_equal "食品", detail.category_label
-    assert_predicate detail, :low_stock?
+    assert_equal :out, detail.level_badge.tone
+    assert_equal "在庫なし", detail.level_badge.text
     assert_empty detail.breakdown_rows
   end
 
-  test "low stock when total is at or below the threshold" do
+  test "level badge is 残りわずか when total is at or below the threshold, matching Item#low_stock?" do
     items(:water).update!(low_stock_threshold: 12)
+    detail = present(:water)
 
-    assert_predicate present(:water), :low_stock?
+    assert_equal :low, detail.level_badge.tone
+    assert_equal "残りわずか", detail.level_badge.text
+    assert_predicate items(:water).reload, :low_stock?
   end
 
   test "expired stock is labelled 期限切れ" do
     detail = present(:milk, today: Date.current + 3)
 
-    assert_equal "期限切れ", detail.expiry_label
-    assert_equal :danger, detail.expiry_tone
+    assert_equal "期限切れ", detail.expiry_badge.text
+    assert_equal :danger, detail.expiry_badge.tone
   end
 
   test "breakdown rows are ordered by expiry with undated stocks last" do
@@ -116,6 +116,13 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     assert_equal "場所未設定", rows.last.location_name
   end
 
+  test "presenter no longer carries its own tone or low-stock logic" do
+    detail = present(:milk)
+
+    %i[expiry_tone expiry_label low_stock?].each { |m| assert_not_respond_to detail, m }
+    %i[expiry_tone expiry_label].each { |m| assert_not_respond_to detail.breakdown_rows.first, m }
+  end
+
   test "computing values does not query once stocks are loaded" do
     item = Item.includes(stocks: [:location, { box: :location }]).find(items(:water).id)
     detail = ItemDetailPresenter.new(item)
@@ -123,7 +130,7 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     callback = ->(*, payload) { queries << payload[:sql] unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
 
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
-      %i[name category_label total_quantity_label expiry_label expiry_tone low_stock?].each { |m| detail.public_send(m) }
+      %i[name category_label total_quantity_label expiry_badge level_badge].each { |m| detail.public_send(m) }
       detail.breakdown_rows.each(&:location_name)
     end
 
