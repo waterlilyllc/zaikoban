@@ -2,8 +2,6 @@ require "test_helper"
 
 # バリデーションを回避した書き込みでも DB 制約で不整合を防げることを確認する
 class DatabaseConstraintsTest < ActiveSupport::TestCase
-  fixtures :all
-
   test "items.name の NOT NULL 制約" do
     assert_raises(ActiveRecord::NotNullViolation) do
       items(:milk).update_column(:name, nil)

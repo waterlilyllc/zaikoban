@@ -1,0 +1,139 @@
+# 日本語ロケール（既定）。gem（rails-i18n）は使わず、本アプリで使う範囲を定義する。
+# 標準の文言は rails-i18n の ja.yml に合わせている。
+ja:
+  activerecord:
+    models:
+      item: 品目
+      stock: 在庫
+      location: 場所
+      box: 箱
+      shopping_list_item: 買い物リストの項目
+    attributes:
+      item:
+        name: 品名
+        category: カテゴリ
+        unit: 単位
+        note: メモ
+        low_stock_threshold: 補充の目安
+        stocks: 在庫
+        shopping_list_items: 買い物リストの項目
+      stock:
+        item: 品目
+        location: 場所
+        box: 箱
+        quantity: 量
+        expires_on: 期限
+      location:
+        name: 名前
+        icon: アイコン
+        boxes: 箱
+        stocks: 在庫
+      box:
+        name: 名前
+        location: 場所
+        stocks: 在庫
+      shopping_list_item:
+        item: 品目
+        name: 品名
+        quantity: 数量
+        purchased_at: 購入日時
+    errors:
+      messages:
+        record_invalid: "バリデーションに失敗しました: %{errors}"
+        restrict_dependent_destroy:
+          has_one: "%{record}が存在しているので削除できません"
+          has_many: "%{record}が存在しているので削除できません"
+  # StockRegistration（フォームオブジェクト）は model_name を "Stock" にしているため、キーは stock
+  activemodel:
+    attributes:
+      stock:
+        name: 名前
+        quantity: 量
+        unit: 単位
+        expires_on: 期限
+        location_name: 場所
+        box_name: 箱
+    errors:
+      models:
+        # フォームのメッセージは「名前を入力してください」のような完結した文で持つため、
+        # full_message に項目名を前置しない（i18n_customize_full_message）
+        stock:
+          format: "%{message}"
+
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      accepted: を受諾してください
+      blank: を入力してください
+      confirmation: と%{attribute}の入力が一致しません
+      empty: を入力してください
+      equal_to: は%{count}にしてください
+      even: は偶数にしてください
+      exclusion: は予約されています
+      greater_than: は%{count}より大きい値にしてください
+      greater_than_or_equal_to: は%{count}以上の値にしてください
+      in: は%{count}の範囲に含めてください
+      inclusion: は一覧にありません
+      invalid: は不正な値です
+      less_than: は%{count}より小さい値にしてください
+      less_than_or_equal_to: は%{count}以下の値にしてください
+      model_invalid: "バリデーションに失敗しました: %{errors}"
+      not_a_number: は数値で入力してください
+      not_an_integer: は整数で入力してください
+      odd: は奇数にしてください
+      other_than: は%{count}以外の値にしてください
+      present: は入力しないでください
+      required: を入力してください
+      taken: はすでに存在します
+      too_long: は%{count}文字以内で入力してください
+      too_short: は%{count}文字以上で入力してください
+      wrong_length: は%{count}文字で入力してください
+    template:
+      body: 次の項目を確認してください
+      header:
+        one: "%{model}にエラーが発生したため保存できませんでした"
+        other: "%{model}に%{count}個のエラーが発生したため保存できませんでした"
+
+  date:
+    abbr_day_names: [日, 月, 火, 水, 木, 金, 土]
+    day_names: [日曜日, 月曜日, 火曜日, 水曜日, 木曜日, 金曜日, 土曜日]
+    abbr_month_names: [~, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
+    month_names: [~, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
+    formats:
+      default: "%Y/%m/%d"
+      short: "%m/%d"
+      long: "%Y年%m月%d日(%a)"
+    order:
+      - :year
+      - :month
+      - :day
+
+  time:
+    am: 午前
+    pm: 午後
+    formats:
+      default: "%Y/%m/%d %H:%M"
+      short: "%m/%d %H:%M"
+      long: "%Y年%m月%d日(%a) %H時%M分"
+
+  number:
+    format:
+      delimiter: ","
+      precision: 3
+      separator: "."
+      significant: false
+      strip_insignificant_zeros: false
+
+  helpers:
+    select:
+      prompt: 選択してください
+    submit:
+      create: 登録する
+      submit: 保存する
+      update: 更新する
+
+  support:
+    array:
+      last_word_connector: "、"
+      two_words_connector: "、"
+      words_connector: "、"

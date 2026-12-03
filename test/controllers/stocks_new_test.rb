@@ -2,8 +2,6 @@ require "test_helper"
 
 # TICKET-011: 追加フォーム（GET /stocks/new）と登録（POST /stocks）
 class StocksNewTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   def valid_params(**overrides)
     { stock: { name: "サバ缶", quantity: "3", unit: "缶", expires_on: "2027-06-30",
                location_name: "パントリー", box_name: "食品ストック箱" }.merge(overrides) }

@@ -2,8 +2,6 @@ require "test_helper"
 
 # TICKET-019: /stocks?filter=expiring|restock|unstored（home-navigation の Query Parameter Contract）
 class StocksFilterTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   def card_names
     css_select("main[data-testid=stock-list] article[data-testid=stock-card] h2").map { |h| h.text.strip }
   end

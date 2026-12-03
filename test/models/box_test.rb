@@ -1,8 +1,6 @@
 require "test_helper"
 
 class BoxTest < ActiveSupport::TestCase
-  fixtures :all
-
   test "場所と名前があれば有効" do
     assert Box.new(location: locations(:pantry), name: "新しい箱").valid?
   end

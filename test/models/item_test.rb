@@ -1,8 +1,6 @@
 require "test_helper"
 
 class ItemTest < ActiveSupport::TestCase
-  fixtures :all
-
   # --- 属性・バリデーション -------------------------------------------------
 
   test "名前とカテゴリがあれば有効" do

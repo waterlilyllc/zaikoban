@@ -1,8 +1,6 @@
 require "test_helper"
 
 class StockSearchTest < ActiveSupport::TestCase
-  fixtures :all
-
   # --- 2.1 正規化 ---
 
   test "query strips surrounding half- and full-width spaces" do

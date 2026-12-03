@@ -2,8 +2,6 @@ require "test_helper"
 
 # TICKET-008: アイテム詳細画面 /items/:id
 class ItemsControllerTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   FOCUS_RING = "focus-visible:outline-primary".freeze
 
   def count_queries(&)
