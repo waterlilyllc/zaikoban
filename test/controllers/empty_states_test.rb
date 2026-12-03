@@ -1,0 +1,77 @@
+require "test_helper"
+
+# TICKET-018: 空状態（空の DB・条件に一致しない場合）
+class EmptyStatesTest < ActionDispatch::IntegrationTest
+  FOCUS_RING = "focus-visible:outline-primary".freeze
+
+  # フィクスチャを消して空の DB にする（外部キーの順に削除）
+  def empty_database!
+    ShoppingListItem.delete_all
+    Stock.delete_all
+    Box.delete_all
+    Location.delete_all
+    Item.delete_all
+  end
+
+  def assert_action(scope, href, label)
+    assert_select scope, "a[href=?]", href, text: /#{Regexp.escape(label)}/ do |links|
+      assert_includes links.first["class"].split, "min-h-11"
+      assert_includes links.first["class"].split, FOCUS_RING
+    end
+  end
+
+  # --- 備蓄一覧 ---
+
+  test "/stocks with no stocks guides to the add form" do
+    empty_database!
+
+    get stocks_path
+
+    assert_response :success
+    section = css_select("main[data-testid=stock-list] [data-testid=stock-list-empty]").sole
+    assert_select section, "[data-testid=empty-state-title]", "まだ備蓄がありません"
+    assert_select section, "[data-testid=empty-state-description]", text: /最初の備蓄を登録/
+    assert_action section, "/stocks/new", "備蓄を追加する"
+    assert_select "[data-testid=stock-list-no-results]", 0
+  end
+
+  test "/stocks search with no match offers clearing the search" do
+    get stocks_path(q: "存在しない品")
+
+    section = css_select("[data-testid=stock-list-no-results]").sole
+    assert_select section, ".material-symbols-outlined", "search_off"
+    assert_select section, "[data-testid=empty-state-title]", "「存在しない品」に一致する備蓄はありません"
+    assert_select section, "[data-testid=empty-state-description]", "別のことばで探すか、検索をクリアしてください"
+    assert_action section, "/stocks", "検索をクリア"
+    assert_select "[data-testid=stock-list-empty]", 0
+  end
+
+  test "/stocks filter with no match offers clearing the filter" do
+    get stocks_path(filter: "unstored")
+
+    section = css_select("[data-testid=stock-list-no-results]").sole
+    assert_select section, ".material-symbols-outlined", "filter_alt_off"
+    assert_select section, "[data-testid=empty-state-title]", "「しまい待ち」に一致する備蓄はありません"
+    assert_select section, "[data-testid=empty-state-description]", "ほかの在庫は絞り込みを解除すると表示されます"
+    assert_action section, "/stocks", "絞り込みを解除"
+  end
+
+  test "/stocks search and filter with no match mention both and clear both" do
+    get stocks_path(filter: "unstored", q: "牛乳")
+
+    section = css_select("[data-testid=stock-list-no-results]").sole
+    assert_select section, "[data-testid=empty-state-title]", "「牛乳」に一致する備蓄はありません"
+    assert_select section, "[data-testid=empty-state-description]",
+                  "「しまい待ち」で絞り込み中です。検索と絞り込みを解除すると、すべての備蓄を表示します"
+    assert_action section, "/stocks", "検索と絞り込みを解除"
+  end
+
+  test "/stocks search on an empty database is a no-results state, not the no-stocks state" do
+    empty_database!
+
+    get stocks_path(q: "牛乳")
+
+    assert_select "[data-testid=stock-list-no-results]", 1
+    assert_select "[data-testid=stock-list-empty]", 0
+  end
+end
