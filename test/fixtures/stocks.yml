@@ -1,0 +1,23 @@
+milk_fridge_opened:
+  item: milk
+  location: fridge
+  quantity: 0.25
+  expires_on: <%= Date.current + 2 %>
+
+milk_fridge_new:
+  item: milk
+  location: fridge
+  quantity: 1
+  expires_on: <%= Date.current + 7 %>
+
+water_disaster_box:
+  item: water
+  location: closet
+  box: closet_disaster_box
+  quantity: 12
+  expires_on: <%= Date.current + 700 %>
+
+tissue_no_expiry:
+  item: tissue
+  location: closet
+  quantity: 3

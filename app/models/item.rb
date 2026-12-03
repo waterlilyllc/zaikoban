@@ -7,6 +7,8 @@ class Item < ApplicationRecord
     other: "その他"
   }.freeze
 
+  has_many :stocks, dependent: :destroy
+
   enum :category, CATEGORY_LABELS.keys.index_with(&:to_s), default: :other, validate: true
 
   normalizes :name, with: ->(name) { name.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_03_050003) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_03_050004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -43,5 +43,23 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_050003) do
     t.index ["name"], name: "index_locations_on_name", unique: true
   end
 
+  create_table "stocks", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.bigint "location_id"
+    t.bigint "box_id"
+    t.decimal "quantity", precision: 10, scale: 2, default: "0.0", null: false
+    t.date "expires_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["box_id"], name: "index_stocks_on_box_id"
+    t.index ["expires_on"], name: "index_stocks_on_expires_on"
+    t.index ["item_id"], name: "index_stocks_on_item_id"
+    t.index ["location_id"], name: "index_stocks_on_location_id"
+    t.check_constraint "quantity >= 0::numeric", name: "stocks_quantity_non_negative"
+  end
+
   add_foreign_key "boxes", "locations"
+  add_foreign_key "stocks", "boxes"
+  add_foreign_key "stocks", "items", on_delete: :cascade
+  add_foreign_key "stocks", "locations"
 end
