@@ -1,7 +1,8 @@
 require "test_helper"
 
 class StocksViewTest < ActionView::TestCase
-  StockCardStub = Struct.new(:name, :location_name, :image_url, :remaining_label, :expiry_label, keyword_init: true)
+  StockCardStub = Struct.new(:name, :location_name, :location_icon, :image_url, :remaining_label,
+                             :expiry_label, :expiry_tone, :url, keyword_init: true)
 
   # stocks/index は相対 partial 名（render "header" 等）を使うため、
   # StocksController 配下として描画されるよう controller_path を合わせる
@@ -11,9 +12,12 @@ class StocksViewTest < ActionView::TestCase
     StockCardStub.new(
       name: "牛乳",
       location_name: "冷蔵庫",
+      location_icon: "kitchen",
       image_url: "/images/milk.jpg",
       remaining_label: "1/4",
       expiry_label: "残り2日",
+      expiry_tone: :danger,
+      url: nil,
       **overrides
     )
   end
@@ -102,5 +106,59 @@ class StocksViewTest < ActionView::TestCase
     render partial: "stocks/stock_card", locals: { stock: build_stock(name: "<script>alert(1)</script>") }
     assert_not_includes rendered, "<script>alert(1)</script>"
     assert_select "h2", "<script>alert(1)</script>"
+  end
+
+  # --- TICKET-006 ---
+
+  {
+    danger: %w[bg-error-container text-on-error-container],
+    warning: %w[bg-tertiary-fixed text-on-tertiary-fixed-variant],
+    normal: %w[bg-surface-container-high text-on-surface-variant]
+  }.each do |tone, classes|
+    test "expiry badge uses token colors for #{tone} tone" do
+      render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_tone: tone) }
+      assert_select "[data-testid=stock-card-expiry][data-tone=?]", tone.to_s do |badge|
+        classes.each { |c| assert_includes badge.first["class"].split, c }
+      end
+    end
+  end
+
+  test "expiry badge falls back to normal colors for an unknown tone" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock(expiry_tone: nil) }
+    assert_select "[data-testid=stock-card-expiry][class*=?]", "bg-surface-container-high"
+  end
+
+  test "stock card shows the location icon given by the stock" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock(location_icon: "inventory_2") }
+    assert_select "span.material-symbols-outlined", text: "inventory_2"
+    assert_select "span.material-symbols-outlined", text: "kitchen", count: 0
+  end
+
+  test "stock card links to stock.url when no url local is given" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock(url: "/stocks/9") }
+    assert_select "a[data-testid=stock-card-link][href=?]", "/stocks/9"
+  end
+
+  test "url local takes precedence over stock.url" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock(url: "/stocks/9"), url: "/x" }
+    assert_select "a[data-testid=stock-card-link][href=?]", "/x"
+  end
+
+  test "stock card link shows a focus ring for keyboard users" do
+    render partial: "stocks/stock_card", locals: { stock: build_stock }
+    link_classes = css_select("a[data-testid=stock-card-link]").first["class"].split
+    assert_includes link_classes, "focus-visible:ring-2"
+    assert_includes link_classes, "focus-visible:ring-primary"
+  end
+
+  test "index renders presenter-wrapped dummy stocks" do
+    today = Date.new(2026, 12, 3)
+    @stocks = DummyStocks.build(today:).map { |s| StockCardPresenter.new(s, today:) }
+    render template: "stocks/index"
+
+    assert_select "article[data-testid=stock-card]", @stocks.size
+    assert_select "h2", text: "牛乳"
+    assert_select "[data-testid=stock-card-expiry]", text: "期限切れ"
+    assert_select "span", text: "場所未設定"
   end
 end
