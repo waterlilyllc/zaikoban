@@ -1,7 +1,7 @@
 class HomeDashboard
   # 期限カード 1 件分の表示データ。
   #
-  # @!attribute id [Integer] 詳細画面へのリンクに使う識別子（TICKET-004）
+  # @!attribute id [Integer, nil] 保存済み Item の id（詳細リンク用）。デモなど DB に無いものは nil（TICKET-008）
   # @!attribute name [String] 品名
   # @!attribute quantity [Numeric] 数量
   # @!attribute unit [String, nil] 単位

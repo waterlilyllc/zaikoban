@@ -16,18 +16,22 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     assert_routing "/up", controller: "rails/health", action: "show"
   end
 
-  test "only index, show and new are routed for stocks (TICKET-004)" do
+  test "only index and new are routed for stocks (TICKET-008 removed the show placeholder)" do
     stock_actions = Rails.application.routes.routes
       .select { |r| r.defaults[:controller] == "stocks" }
       .map { |r| r.defaults[:action] }
-    assert_equal %w[index new show], stock_actions.uniq.sort
+    assert_equal %w[index new], stock_actions.uniq.sort
   end
 
-  test "/stocks/new and /stocks/:id resolve to placeholder actions" do
+  test "/stocks/new resolves to the placeholder action" do
     assert_routing "/stocks/new", controller: "stocks", action: "new"
-    assert_routing "/stocks/1", controller: "stocks", action: "show", id: "1"
     assert_equal "/stocks/new", new_stock_path
-    assert_equal "/stocks/3", stock_path(3)
+  end
+
+  test "/stocks/:id is no longer routed" do
+    assert_not_respond_to self, :stock_path
+    get "/stocks/1"
+    assert_response :not_found
   end
 
   test "GET /stocks responds with 200 OK as HTML" do

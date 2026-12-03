@@ -1,5 +1,5 @@
 <%# locals: stocks - Array<HomeDashboard::ExpiringStock>（期限の近い順） %>
-<%= render layout: "home/section", locals: { testid: "home-expiring", title: "期限が近いもの", items: stocks, see_all_path: stocks_path(filter: "expiring"), item_path: ->(stock) { stock_path(stock.id) } } do |stock| %>
+<%= render layout: "home/section", locals: { testid: "home-expiring", title: "期限が近いもの", items: stocks, see_all_path: stocks_path(filter: "expiring"), item_path: ->(stock) { item_or_stocks_path(stock.id) } } do |stock| %>
   <article data-testid="expiring-card" class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 transition-colors hover:bg-surface-container-low">
     <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
       <%= icon "schedule" %>

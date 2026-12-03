@@ -1,0 +1,33 @@
+<%#
+  詳細画面のヘッダー（TICKET-008）。
+  locals:
+    detail - #name / #category_label / #total_quantity_label /
+             #expiry_badge（StockStatus::Badge, nil）/ #level_badge（StockStatus::Badge）
+  状態（期限・在庫）は共通の shared/_status_badge で、色だけでなく文言でも示す。
+%>
+<section data-testid="item-detail-header" class="flex flex-col gap-4 rounded-2xl bg-surface-container-lowest p-4">
+  <div class="flex flex-col gap-1">
+    <span data-testid="item-detail-category" class="self-start rounded-full bg-surface-container-high px-3 py-1 text-xs font-bold text-on-surface-variant"><%= detail.category_label %></span>
+    <h1 class="font-headline text-2xl font-bold text-on-surface break-words"><%= detail.name %></h1>
+  </div>
+  <dl class="grid grid-cols-2 gap-3">
+    <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-3">
+      <dt class="text-xs text-on-surface-variant">合計</dt>
+      <dd data-testid="item-detail-total" class="font-headline text-xl font-bold text-on-surface"><%= detail.total_quantity_label %></dd>
+    </div>
+    <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-3">
+      <dt class="text-xs text-on-surface-variant">最も近い期限</dt>
+      <dd>
+        <% if detail.expiry_badge %>
+          <%= render "shared/status_badge", badge: detail.expiry_badge, testid: "item-detail-expiry" %>
+        <% else %>
+          <span data-testid="item-detail-no-expiry" class="text-sm font-bold text-on-surface-variant"><%= ItemDetailPresenter::NO_EXPIRY_LABEL %></span>
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+  <div class="flex items-center gap-2">
+    <span class="text-xs text-on-surface-variant">在庫の状態</span>
+    <%= render "shared/status_badge", badge: detail.level_badge, testid: "item-detail-level" %>
+  </div>
+</section>

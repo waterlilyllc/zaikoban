@@ -5,10 +5,8 @@
 # 数量・期限の表記規則はホーム画面と共通のフォーマッタ（QuantityLabel /
 # ExpiryLabel）に委譲する。
 class StockCardPresenter
-  DETAIL_URL_PLACEHOLDER = "#" # 詳細画面は TICKET-008
-  DEFAULT_LOCATION_ICON = "location_on"
+  DETAIL_URL_PLACEHOLDER = "#" # 品目が未保存（ダミーデータ）のときの詳細リンク
   NO_LOCATION_LABEL = LocationLabel::UNSET
-  LOCATION_SEPARATOR = " / "
 
   # @param stock [Stock] item を持つ Stock（未保存でもよい）
   # @param today [Date] 期限計算の基準日
@@ -24,8 +22,10 @@ class StockCardPresenter
     stock.item.name
   end
 
+  # 品目が保存済みならアイテム詳細（/items/:id、TICKET-008）、未保存なら "#"
   def url
-    DETAIL_URL_PLACEHOLDER
+    item = stock.item
+    item&.persisted? ? Rails.application.routes.url_helpers.item_path(item) : DETAIL_URL_PLACEHOLDER
   end
 
   # 画像カラムが無いため常に nil（カードはプレースホルダ枠を表示する）
@@ -35,12 +35,11 @@ class StockCardPresenter
 
   # "冷蔵庫" / "納戸 / 防災ボックス" / "場所未設定"
   def location_name
-    names = [location&.name, stock.box&.name].compact_blank
-    names.any? ? names.join(LOCATION_SEPARATOR) : NO_LOCATION_LABEL
+    LocationLabel.name(stock)
   end
 
   def location_icon
-    location&.icon.presence || DEFAULT_LOCATION_ICON
+    LocationLabel.icon(stock)
   end
 
   # 数量 + 単位。整数 "3" / 分数 "1/4" / 帯分数 "1 1/2" / 小数 "1.2"
@@ -85,10 +84,5 @@ class StockCardPresenter
 
   def days_until_expiry
     ExpiryLabel.days_until(stock.expires_on, today:)
-  end
-
-  # 未保存の Stock では before_validation による場所補完が走らないため、箱の所属場所も見る
-  def location
-    stock.location || stock.box&.location
   end
 end

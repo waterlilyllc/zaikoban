@@ -54,17 +54,33 @@ class HomeNavigationTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=home-bottom-nav] [aria-current=page]", text: /ホーム/
   end
 
-  test "every card is wrapped in a link to its detail page" do
+  test "demo cards link to the stock list because they do not point at saved items (TICKET-008)" do
     get "/"
 
     {
-      "expiring-card" => { "牛乳" => 1, "レトルトカレー" => 2 },
-      "restock-card" => { "トイレットペーパー" => 3, "ミネラルウォーター 2L" => 4 },
-      "unstored-card" => { "ティッシュペーパー" => 5 }
-    }.each do |testid, cards|
+      "expiring-card" => %w[牛乳 レトルトカレー],
+      "restock-card" => ["トイレットペーパー", "ミネラルウォーター 2L"],
+      "unstored-card" => %w[ティッシュペーパー]
+    }.each do |testid, names|
       links = css_select("a:has(> [data-testid=#{testid}])")
-      assert_equal cards.values.map { |id| "/stocks/#{id}" }, links.map { |a| a["href"] }, testid
-      links.zip(cards.keys).each { |a, name| assert_includes a.text, name }
+      assert_equal ["/stocks"] * names.size, links.map { |a| a["href"] }, testid
+      links.zip(names).each { |a, name| assert_includes a.text, name }
+    end
+  end
+
+  test "cards whose source carries a saved item id link to the item detail" do
+    source = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks).new(
+      HomeDashboard::Summary.new(in_stock_count: 1, expiring_count: 1, restock_count: 1, unstored_count: 1),
+      [HomeDashboard::ExpiringStock.new(id: 11, name: "牛乳", quantity: 1, unit: "本", location_name: "冷蔵庫",
+                                        expires_on: Date.current + 2, days_left: 2)],
+      [HomeDashboard::RestockItem.new(id: 12, name: "水", quantity: 1, threshold: 6, unit: "本")],
+      [HomeDashboard::UnstoredStock.new(id: 13, name: "紙", quantity: 1, unit: "箱")]
+    )
+
+    HomeDashboard::DemoSource.stub(:new, source) { get "/" }
+
+    { "expiring-card" => "/items/11", "restock-card" => "/items/12", "unstored-card" => "/items/13" }.each do |testid, href|
+      assert_equal [href], css_select("a:has(> [data-testid=#{testid}])").map { |a| a["href"] }, testid
     end
   end
 
@@ -80,7 +96,8 @@ class HomeNavigationTest < ActionDispatch::IntegrationTest
     get "/"
     hrefs = home_links.map { |a| a["href"] }.uniq
 
-    assert_operator hrefs.size, :>=, 11
+    # デモのカードは /stocks に集約される（TICKET-008）ため、異なるリンク先は 6 つ以上
+    assert_operator hrefs.size, :>=, 6
     hrefs.each do |href|
       get href
       assert_response :success, "#{href} should respond 200"

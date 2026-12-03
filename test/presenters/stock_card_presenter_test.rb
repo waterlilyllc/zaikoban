@@ -17,8 +17,14 @@ class StockCardPresenterTest < ActiveSupport::TestCase
     assert_equal "牛乳", present(build_stock(name: "牛乳")).name
   end
 
-  test "url is the detail placeholder until the detail screen exists" do
+  test "url is the placeholder when the item is not persisted" do
     assert_equal "#", present.url
+  end
+
+  test "url points to the item detail when the item is persisted (TICKET-008)" do
+    item = Item.create!(name: "詳細リンク確認用")
+
+    assert_equal "/items/#{item.id}", present(Stock.new(item:, quantity: 1)).url
   end
 
   test "image_url is nil because stocks have no image yet" do
