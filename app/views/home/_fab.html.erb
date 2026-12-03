@@ -1,0 +1,4 @@
+<%# 追加フォーム（TICKET-011。現在はプレースホルダ）への導線。ボトムナビの上に固定表示する %>
+<%= link_to new_stock_path, data: { testid: "home-fab" }, aria: { label: "備蓄を追加" }, class: token_list("fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-on-primary shadow-lg", focus_ring_class) do %>
+  <%= icon "add", class: "text-3xl" %>
+<% end %>

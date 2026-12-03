@@ -70,12 +70,6 @@ class HomeDemoDataTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "home body has no navigation links (TICKET-004)" do
-    get "/"
-
-    assert_select "[data-testid=home-root] a", 0
-  end
-
   test "empty sections show a simple message instead of failing" do
     empty_source = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks).new(
       HomeDashboard::Summary.new(in_stock_count: 0, expiring_count: 0, restock_count: 0, unstored_count: 0), [], [], []

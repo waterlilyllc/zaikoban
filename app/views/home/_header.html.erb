@@ -1,6 +1,12 @@
 <header data-testid="home-header" class="flex items-center justify-between px-4 py-3 border-b border-outline-variant">
   <h1 class="font-headline text-lg font-bold text-primary">在庫番</h1>
-  <button type="button" aria-label="通知" class="rounded-full p-2 -mr-2 text-on-surface-variant">
-    <%= icon "notifications" %>
-  </button>
+  <div class="flex items-center gap-1 -mr-2">
+    <%# 検索処理は TICKET-007。ここでは focus=search のヒントを渡すだけ %>
+    <%= link_to stocks_path(focus: "search"), aria: { label: "備蓄を検索" }, class: token_list("inline-flex rounded-full p-2 text-on-surface-variant", focus_ring_class) do %>
+      <%= icon "search" %>
+    <% end %>
+    <button type="button" aria-label="通知" class="rounded-full p-2 text-on-surface-variant">
+      <%= icon "notifications" %>
+    </button>
+  </div>
 </header>

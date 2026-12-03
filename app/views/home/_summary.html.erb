@@ -19,4 +19,8 @@
       <dd class="mt-1 font-headline text-2xl font-bold text-on-tertiary-fixed"><%= summary.unstored_count %></dd>
     </div>
   </dl>
+  <%= link_to stocks_path, class: token_list("mt-3 flex items-center justify-end gap-1 rounded text-sm font-bold text-primary", focus_ring_class) do %>
+    <span>在庫リストへ</span>
+    <%= icon "arrow_forward", class: "text-base" %>
+  <% end %>
 </section>

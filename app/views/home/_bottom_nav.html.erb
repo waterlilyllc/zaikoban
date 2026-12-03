@@ -4,9 +4,11 @@
       <%= icon "home", filled: true %>
       <span>ホーム</span>
     </li>
-    <li class="flex flex-col items-center py-2">
-      <%= icon "inventory_2" %>
-      <span>備蓄</span>
+    <li>
+      <%= link_to stocks_path, class: token_list("flex flex-col items-center py-2", focus_ring_class) do %>
+        <%= icon "inventory_2" %>
+        <span>備蓄</span>
+      <% end %>
     </li>
     <li class="flex flex-col items-center py-2">
       <%= icon "shopping_cart" %>
