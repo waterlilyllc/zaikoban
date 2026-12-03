@@ -80,3 +80,21 @@
 ### Strengths
 - 表示経路を Rails 標準の flash に限定したことで、後続チケットは追加 API を覚えずに利用できる。
 - 配色クラスを view 側に置き、既存のトークンスキャンでデザイントークン遵守を機械的に担保できる。
+
+---
+
+## Implementation Validation（validate-impl 結果）
+
+**判定: GO**
+
+| 観点 | 結果 |
+|---|---|
+| タスク完了 | tasks.md すべて `[x]` |
+| 要件トレーサビリティ | Req 1〜5 を helper（9）/ view（11）/ トークンスキャン（7）/ 統合（3）テストで検証。4.1〜4.4・3.5 の JS 挙動は下記の手動確認 |
+| テスト | `bin/rails test`: 全件 Green（回帰なし。件数は PR 参照） |
+| JS 挙動（手動・ヘッドレス Chromium） | 初期表示 / ホバー中保留 / ホバー解除後 4 秒で notice 消去 / alert は残る / 閉じるで消去 / reduced-motion で即時消去 / フォーカス中保留 — すべて PASS（確認用スクリプトはリポジトリに含めない） |
+| スコープ | レイアウト変更は `render "shared/toasts"` 1 行のみ。gem・JS 依存追加なし。home / stocks の view・controller・routes は未変更 |
+
+### 設計からの差分（Warning）
+- 統合テストのテスト専用ルートは `with_routing` ではなく、`Rails.application.routes` に一時追加して終了時に `reload_routes!` で戻す方式にした（Rails 7.1 の IntegrationTest では `with_routing` がアプリのルートに反映されず 404 になるため）。
+- コンテナの位置は `bottom-40`（ボトムナビと一覧画面の FAB の上）。画面によっては下寄りの余白が大きく見える可能性があり、TICKET-023（スマホ最適化）で再調整余地あり。

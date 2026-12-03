@@ -82,12 +82,11 @@ class ToastViewTest < ActionView::TestCase
   end
 
   test "コンテナは画面下部に固定され、下の要素の操作を妨げない" do
-    html = render("shared/toasts")
+    flash[:notice] = "a"
+    render "shared/toasts"
 
     assert_select "#toast-region.fixed.pointer-events-none.bottom-40", 1
-    flash[:notice] = "a"
-    assert_includes render("shared/toast", type: :notice, message: "a"), "pointer-events-auto"
-    assert_not_nil html
+    assert_select "#toast-region [data-toast].pointer-events-auto", 1
   end
 
   test "トーストがあるときは自動非表示・閉じる・reduced-motion のスクリプトを出力する" do
