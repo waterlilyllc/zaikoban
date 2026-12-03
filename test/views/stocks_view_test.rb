@@ -115,7 +115,7 @@ class StocksViewTest < ActionView::TestCase
 
   {
     danger: %w[bg-error-container text-on-error-container],
-    warning: %w[bg-tertiary-fixed text-on-tertiary-fixed-variant],
+    warning: %w[bg-tertiary-fixed text-on-tertiary-fixed],
     normal: %w[bg-surface-container-high text-on-surface-variant]
   }.each do |tone, classes|
     test "expiry badge uses token colors for #{tone} tone" do

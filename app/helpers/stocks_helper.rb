@@ -2,7 +2,7 @@ module StocksHelper
   # 期限バッジの緊急度（StockCardPresenter#expiry_tone）→ デザイントークンの配色
   EXPIRY_TONE_CLASSES = {
     danger: "bg-error-container text-on-error-container",
-    warning: "bg-tertiary-fixed text-on-tertiary-fixed-variant",
+    warning: "bg-tertiary-fixed text-on-tertiary-fixed",
     normal: "bg-surface-container-high text-on-surface-variant"
   }.freeze
 

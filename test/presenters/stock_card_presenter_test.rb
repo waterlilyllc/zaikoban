@@ -58,23 +58,9 @@ class StockCardPresenterTest < ActiveSupport::TestCase
     assert_equal "location_on", present(build_stock).location_icon
   end
 
-  # --- 1.3 remaining_label ---
+  # --- 1.3 remaining_label（規則の網羅は QuantityLabelTest。ここでは分数表記での委譲を確認） ---
 
-  {
-    3 => "3",
-    "3.00" => "3",
-    0 => "0",
-    "0.25" => "1/4",
-    "0.33" => "1/3",
-    "0.5" => "1/2",
-    "0.67" => "2/3",
-    "0.75" => "3/4",
-    "1.5" => "1 1/2",
-    "2.25" => "2 1/4",
-    "1.2" => "1.2",
-    "0.34" => "0.34",
-    "10.05" => "10.05"
-  }.each do |quantity, expected|
+  { 3 => "3", "0.25" => "1/4", "1.5" => "1 1/2", "1.2" => "1.2" }.each do |quantity, expected|
     test "remaining_label formats #{quantity.inspect} as #{expected}" do
       assert_equal expected, present(build_stock(quantity: BigDecimal(quantity.to_s))).remaining_label
     end
