@@ -12,9 +12,12 @@ class StockCardPresenter
 
   # @param stock [Stock] item を持つ Stock（未保存でもよい）
   # @param today [Date] 期限計算の基準日
-  def initialize(stock, today: Date.current)
+  # @param item_total [Numeric, nil] 品目の在庫数量の合計（在庫状態の判定用）。
+  #   一覧ではコントローラが 1 回の集計で求めて渡す。省略時は item.total_quantity（DB を参照する）
+  def initialize(stock, today: Date.current, item_total: nil)
     @stock = stock
     @today = today
+    @item_total = item_total
   end
 
   def name
@@ -55,9 +58,30 @@ class StockCardPresenter
     ExpiryLabel.tone(days_until_expiry)
   end
 
+  # 期限の状態バッジ（StockStatus 共通ルール）。期限なしは nil
+  # @return [StockStatus::Badge, nil]
+  def expiry_badge
+    StockStatus.expiry_badge(days_until_expiry)
+  end
+
+  # 品目単位の在庫状態バッジ（在庫なし / 残りわずか / 十分）
+  # @return [StockStatus::Badge]
+  def level_badge
+    @level_badge ||= StockStatus.level_badge(total: item_total, threshold: stock.item.low_stock_threshold)
+  end
+
+  # 在庫なし・残りわずかのときだけカードに表示する（十分は表示しない）
+  def show_level_badge?
+    level_badge.tone != :enough
+  end
+
   private
 
   attr_reader :stock, :today
+
+  def item_total
+    @item_total ||= stock.item.total_quantity
+  end
 
   def days_until_expiry
     ExpiryLabel.days_until(stock.expires_on, today:)

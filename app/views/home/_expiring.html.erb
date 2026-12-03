@@ -13,6 +13,6 @@
         <span><%= stock.quantity_label %></span>
       </p>
     </div>
-    <span data-testid="expiring-badge" class="<%= token_list("flex-shrink-0 rounded px-2.5 py-1 text-xs font-bold", stock.urgent? ? "bg-error-container text-on-error-container" : "bg-tertiary-fixed text-on-tertiary-fixed") %>"><%= stock.days_left_label %></span>
+    <%= render "shared/status_badge", badge: stock.expiry_badge, testid: "expiring-badge" %>
   </article>
 <% end %>

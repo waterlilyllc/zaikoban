@@ -12,5 +12,6 @@
         <span>目安 <%= item.threshold_label %></span>
       </p>
     </div>
+    <%= render "shared/status_badge", badge: item.level_badge, testid: "restock-badge" %>
   </article>
 <% end %>

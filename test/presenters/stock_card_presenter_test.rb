@@ -144,3 +144,49 @@ class StockCardPresenterTest < ActiveSupport::TestCase
     assert_equal "inventory_2", present(stock).location_icon
   end
 end
+
+class StockCardPresenterStatusTest < ActiveSupport::TestCase
+  TODAY = Date.new(2026, 12, 3)
+
+  def build_stock(quantity: 1, threshold: nil, expires_on: nil)
+    Stock.new(item: Item.new(name: "牛乳", low_stock_threshold: threshold), quantity:, expires_on:)
+  end
+
+  # --- TICKET-019 4.1 ---
+
+  test "expiry_badge follows the shared expiry status" do
+    badge = StockCardPresenter.new(build_stock(expires_on: TODAY + 2), today: TODAY).expiry_badge
+    assert_equal StockStatus.expiry_badge(2), badge
+  end
+
+  test "expiry_badge is nil without an expiry date" do
+    assert_nil StockCardPresenter.new(build_stock, today: TODAY).expiry_badge
+  end
+
+  test "level is judged by the given item total, not by the stock's own quantity" do
+    stock = build_stock(quantity: 1, threshold: 2)
+    presenter = StockCardPresenter.new(stock, today: TODAY, item_total: 5)
+    assert_equal :enough, presenter.level_badge.tone
+    assert_not presenter.show_level_badge?
+  end
+
+  {
+    [0, nil] => [:out, true],
+    [2, 2] => [:low, true],
+    [3, 2] => [:enough, false]
+  }.each do |(total, threshold), (tone, shown)|
+    test "item total #{total} with threshold #{threshold.inspect} is #{tone}" do
+      presenter = StockCardPresenter.new(build_stock(threshold:), today: TODAY, item_total: BigDecimal(total.to_s))
+      assert_equal tone, presenter.level_badge.tone
+      assert_equal shown, presenter.show_level_badge?
+    end
+  end
+
+  test "item_total falls back to the item's total quantity" do
+    item = Item.create!(name: "合計フォールバック品", low_stock_threshold: 2)
+    item.stocks.create!(quantity: 1)
+    item.stocks.create!(quantity: 2)
+    presenter = StockCardPresenter.new(item.stocks.first, today: TODAY)
+    assert_equal :enough, presenter.level_badge.tone
+  end
+end

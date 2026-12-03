@@ -14,5 +14,10 @@ class HomeDashboard
     def threshold_label
       QuantityFormat.call(threshold, unit)
     end
+
+    # 在庫状態バッジ（在庫なし / 残りわずか、TICKET-019）
+    def level_badge
+      StockStatus.level_badge(total: quantity, threshold:)
+    end
   end
 end

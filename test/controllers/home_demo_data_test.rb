@@ -34,11 +34,19 @@ class HomeDemoDataTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=expiring-card]", text: /1本/
   end
 
-  test "expiring badges use error tone when urgent and tertiary tone otherwise" do
+  test "expiring badges use the shared 3-tier expiry status (TICKET-019)" do
     get "/"
 
-    assert_select "[data-testid=expiring-badge].bg-error-container.text-on-error-container", "残り2日"
-    assert_select "[data-testid=expiring-badge].bg-tertiary-fixed.text-on-tertiary-fixed", "残り12日"
+    assert_select "[data-testid=expiring-badge][data-kind=expiry][data-tone=danger].bg-error-container.text-on-error-container", text: /残り2日/
+    assert_select "[data-testid=expiring-badge][data-kind=expiry][data-tone=normal].bg-surface-container-high.text-on-surface-variant", text: /残り12日/
+    assert_select "[data-testid=expiring-badge].bg-tertiary-fixed", 0
+  end
+
+  test "restock cards show the shared stock level badge (TICKET-019)" do
+    get "/"
+
+    assert_select "[data-testid=restock-card] [data-testid=restock-badge][data-kind=level][data-tone=low]", 2
+    assert_select "[data-testid=restock-badge]", text: /残りわずか/
   end
 
   test "restock section lists 2 cards with current and target quantities" do
