@@ -65,3 +65,12 @@
 **判定: GO**
 - 指摘: `item_total` を受け取る口が、presenter を差し替える際の暗黙の前提になる → 省略時は `item.total_quantity` にフォールバックし、design にも明記する。
 - 指摘: hidden の `filter` に未知の値が渡った場合 → 正規化済みの `StockFilter#key`（既知の値のみ）だけを出力する。
+
+## Implementation Validation（validate-impl 結果）
+**判定: GO**
+- 要件 1〜8 をすべてテストで確認した（StockStatus の境界値、`needs_restock?` と `Item#low_stock?` の一致、StockFilter の各条件・正規化・単一クエリ、バッジの属性と文言、一覧とホームへの適用、絞り込み UI、N+1 なし）。
+- スコープ: `config/routes.rb`・layout・items と shopping の view・`StockCardPresenter#url` に差分なし。
+- 残課題（スコープ外）
+  - ホームはデモデータのまま。サマリー件数と各セクションは、実データ化のときに `StockFilter` / `StockStatus` を使って算出する想定。
+  - カテゴリチップ（すべて / 食品…）は静的なまま。
+  - `StockCardPresenter#expiry_label` / `#expiry_tone` は view からは使われなくなったが、互換のため残した。
