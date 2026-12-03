@@ -34,7 +34,7 @@ class HomeNavigationTest < ActionDispatch::IntegrationTest
       HomeDashboard::Summary.new(in_stock_count: 0, expiring_count: 0, restock_count: 0, unstored_count: 0), [], [], []
     )
 
-    HomeDashboard::DemoSource.stub(:new, empty_source) { get "/" }
+    HomeDashboard::DatabaseSource.stub(:new, empty_source) { get "/" }
 
     assert_select "section[data-testid=home-expiring] a[href=?]", "/stocks?filter=expiring"
     assert_select "section[data-testid=home-restock] a[href=?]", "/stocks?filter=restock"
@@ -54,17 +54,17 @@ class HomeNavigationTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=home-bottom-nav] [aria-current=page]", text: /ホーム/
   end
 
-  test "demo cards link to the stock list because they do not point at saved items (TICKET-008)" do
-    get "/"
+  test "cards without a saved item id link to the stock list (TICKET-008)" do
+    source = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks).new(
+      HomeDashboard::Summary.new(in_stock_count: 0, expiring_count: 0, restock_count: 1, unstored_count: 1), [],
+      [HomeDashboard::RestockItem.new(id: nil, name: "水", quantity: 1, threshold: 6, unit: "本")],
+      [HomeDashboard::UnstoredStock.new(id: nil, name: "紙", quantity: 1, unit: "箱")]
+    )
 
-    {
-      "expiring-card" => %w[牛乳 レトルトカレー],
-      "restock-card" => ["トイレットペーパー", "ミネラルウォーター 2L"],
-      "unstored-card" => %w[ティッシュペーパー]
-    }.each do |testid, names|
-      links = css_select("a:has(> [data-testid=#{testid}])")
-      assert_equal ["/stocks"] * names.size, links.map { |a| a["href"] }, testid
-      links.zip(names).each { |a, name| assert_includes a.text, name }
+    HomeDashboard::DatabaseSource.stub(:new, source) { get "/" }
+
+    %w[restock-card unstored-card].each do |testid|
+      assert_equal ["/stocks"], css_select("a:has(> [data-testid=#{testid}])").map { |a| a["href"] }, testid
     end
   end
 
@@ -77,7 +77,7 @@ class HomeNavigationTest < ActionDispatch::IntegrationTest
       [HomeDashboard::UnstoredStock.new(id: 13, name: "紙", quantity: 1, unit: "箱")]
     )
 
-    HomeDashboard::DemoSource.stub(:new, source) { get "/" }
+    HomeDashboard::DatabaseSource.stub(:new, source) { get "/" }
 
     { "expiring-card" => "/items/11", "restock-card" => "/items/12", "unstored-card" => "/items/13" }.each do |testid, href|
       assert_equal [href], css_select("a:has(> [data-testid=#{testid}])").map { |a| a["href"] }, testid

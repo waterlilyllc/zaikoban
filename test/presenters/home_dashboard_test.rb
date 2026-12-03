@@ -46,8 +46,8 @@ class HomeDashboardTest < ActiveSupport::TestCase
     assert_predicate @dashboard.unstored_stocks, :frozen?
   end
 
-  test "works with the demo source" do
-    dashboard = HomeDashboard.new(source: HomeDashboard::DemoSource.new(today: Date.new(2026, 12, 3)))
-    assert_equal %w[牛乳 レトルトカレー], dashboard.expiring_stocks.map(&:name)
+  test "works with the database source" do
+    dashboard = HomeDashboard.new(source: HomeDashboard::DatabaseSource.new(today: Date.current))
+    assert_equal %w[牛乳 牛乳], dashboard.expiring_stocks.map(&:name)
   end
 end

@@ -8,8 +8,8 @@
 #   #expiring_stocks -> Array<HomeDashboard::ExpiringStock>（順不同）
 #   #restock_items   -> Array<HomeDashboard::RestockItem>
 #   #unstored_stocks -> Array<HomeDashboard::UnstoredStock>
-# 現在は HomeDashboard::DemoSource（固定データ）を使う。実データ化するときは
-# 同じ契約を満たすデータソースを用意し、HomeController で差し替える。
+# HomeController は HomeDashboard::DatabaseSource（DB の実データ、TICKET-025）を渡す。
+# テストでは同じ契約を満たすスタブを渡せる。
 class HomeDashboard
   # 収納場所が無い在庫の表示文言
   UNSET_LOCATION_LABEL = LocationLabel::UNSET

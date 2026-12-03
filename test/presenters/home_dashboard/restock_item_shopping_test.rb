@@ -16,8 +16,4 @@ class HomeDashboard::RestockItemShoppingTest < ActiveSupport::TestCase
   test "データソースが判定結果を埋められる" do
     assert build(in_shopping_list: true).in_shopping_list?
   end
-
-  test "デモのデータソースは買い物リストに入っていない補充カードを返す" do
-    assert(HomeDashboard::DemoSource.new.restock_items.none?(&:in_shopping_list?))
-  end
 end
