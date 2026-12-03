@@ -12,7 +12,7 @@ class HomeShoppingTest < ActionDispatch::IntegrationTest
       HomeDashboard::Summary.new(in_stock_count: 0, expiring_count: 0, restock_count: restock_items.size, unstored_count: 0),
       [], restock_items, []
     )
-    HomeDashboard::DemoSource.stub(:new, source) { get "/" }
+    HomeDashboard::DatabaseSource.stub(:new, source) { get "/" }
     assert_response :success
   end
 
@@ -49,8 +49,8 @@ class HomeShoppingTest < ActionDispatch::IntegrationTest
     assert_equal "true", link.css(".material-symbols-outlined").sole["aria-hidden"]
   end
 
-  test "デモデータ（品目なし）の補充カードには追加の操作を出さない" do
-    get "/"
+  test "保存済みの品目を指さない（id なし）補充カードには追加の操作を出さない" do
+    get_home_with([restock(id: nil, name: "水"), restock(id: nil, name: "紙")])
 
     assert_select "[data-testid=home-restock] [data-testid=restock-card]", 2
     assert_select "[data-testid=home-restock] form", 0
