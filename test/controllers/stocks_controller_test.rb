@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StocksControllerTest < ActionDispatch::IntegrationTest
+  fixtures :all
+
   test "/stocks resolves to stocks#index" do
     assert_routing "/stocks", controller: "stocks", action: "index"
   end
@@ -121,29 +123,53 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "GET /stocks renders multiple dummy stock cards instead of the empty state" do
-    travel_to Time.zone.local(2026, 12, 3, 9) do
-      get stocks_path
-    end
-    cards = css_select("main[data-testid=stock-list] article[data-testid=stock-card]")
-    assert_operator cards.size, :>=, 2
-    assert_select "[data-testid=stock-list-empty]", 0
+  # --- TICKET-007: 実データ ---
 
-    assert_select "article h2", text: "牛乳"
-    assert_select "article span", text: "冷蔵庫"
-    assert_select "article span", text: "1/4"
-    assert_select "[data-testid=stock-card-expiry][data-tone=danger]", text: "残り2日"
-    assert_select "[data-testid=stock-card-expiry]", text: "今日まで"
-    assert_select "[data-testid=stock-card-expiry]", text: "期限切れ"
-    assert_select "article span", text: "場所未設定"
-    assert_select "a[data-testid=stock-card-link][href=?][aria-label=?]", "#", "牛乳の詳細"
+  def card_names
+    css_select("main[data-testid=stock-list] article[data-testid=stock-card] h2").map { |h| h.text.strip }
   end
 
-  test "GET /stocks does not read stock records from the database" do
+  test "GET /stocks renders stored stocks ordered by expiry with no-expiry last" do
+    get stocks_path
+
+    assert_equal ["牛乳", "牛乳", "保存水 2L", "ティッシュペーパー"], card_names
+    assert_select "[data-testid=stock-list-empty]", 0
+    assert_select "[data-testid=stock-list-no-results]", 0
+    assert_select "article span", text: "冷蔵庫"
+    assert_select "article span", text: "押し入れ / 防災ボックス"
+    assert_select "article span", text: "1/4本"
+    assert_select "[data-testid=stock-card-expiry][data-tone=danger]", text: "残り2日"
+    assert_select "a[data-testid=stock-card-link][aria-label=?]", "牛乳の詳細"
+  end
+
+  test "GET /stocks shows the no-stocks empty state when nothing is stored" do
+    Stock.delete_all
+    get stocks_path
+
+    assert_select "main[data-testid=stock-list] [data-testid=stock-list-empty]", 1
+    assert_select "[data-testid=stock-list-no-results]", 0
+    assert_select "[data-testid=stock-search-status]", 0
+  end
+
+  def count_queries(&block)
     queries = []
     callback = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:cached] }
-    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get stocks_path }
-    assert_empty queries
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &block)
+    queries
+  end
+
+  test "GET /stocks loads associations without N+1 queries" do
+    baseline = count_queries { get stocks_path }.size
+
+    pantry = locations(:pantry)
+    box = boxes(:pantry_food_box)
+    5.times do |i|
+      item = Item.create!(name: "追加品#{i}", unit: "個")
+      Stock.create!(item:, quantity: i + 1, location: pantry, box:, expires_on: Date.current + i)
+    end
+
+    assert_equal baseline, count_queries { get stocks_path }.size
+    assert_equal 9, card_names.size
   end
 
   test "GET /stocks sets the page title to 備蓄一覧 - 在庫番" do

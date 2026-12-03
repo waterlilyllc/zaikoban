@@ -1,12 +1,12 @@
 class StocksController < ApplicationController
-  # GET /stocks
+  # GET /stocks(?q=品名)
   #
   # @stocks: StockCardPresenter の配列（app/views/stocks/_stock_card.html.erb のインターフェース）。
-  # 現状は DB に依存しないダミーデータ（DummyStocks）を表示する。DB 取得への置き換えは
-  # TICKET-007 / 022 以降（例: Stock.includes(:item, :location, box: :location).by_expiry）。
+  # 期限の近い順（期限なしは末尾）。item / location / box（とその場所）は一括読み込みで N+1 を避ける。
   def index
     today = Date.current
-    @stocks = DummyStocks.build(today:).map { |stock| StockCardPresenter.new(stock, today:) }
+    stocks = Stock.includes(:item, :location, box: :location).by_expiry
+    @stocks = stocks.map { |stock| StockCardPresenter.new(stock, today:) }
   end
 
   # GET /stocks/:id

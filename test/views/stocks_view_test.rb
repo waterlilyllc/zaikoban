@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StocksViewTest < ActionView::TestCase
+  fixtures :all
+
   StockCardStub = Struct.new(:name, :location_name, :location_icon, :image_url, :remaining_label,
                              :expiry_label, :expiry_tone, :url, keyword_init: true)
 
@@ -154,14 +156,13 @@ class StocksViewTest < ActionView::TestCase
     assert_includes link_classes, "focus-visible:ring-primary"
   end
 
-  test "index renders presenter-wrapped dummy stocks" do
-    today = Date.new(2026, 12, 3)
-    @stocks = DummyStocks.build(today:).map { |s| StockCardPresenter.new(s, today:) }
+  test "index renders presenter-wrapped stored stocks" do
+    today = Date.current
+    @stocks = Stock.includes(:item, :location, box: :location).by_expiry.map { |s| StockCardPresenter.new(s, today:) }
     render template: "stocks/index"
 
-    assert_select "article[data-testid=stock-card]", @stocks.size
+    assert_select "article[data-testid=stock-card]", Stock.count
     assert_select "h2", text: "牛乳"
-    assert_select "[data-testid=stock-card-expiry]", text: "期限切れ"
-    assert_select "span", text: "場所未設定"
+    assert_select "span", text: "押し入れ / 防災ボックス"
   end
 end
