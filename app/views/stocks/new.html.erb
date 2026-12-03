@@ -1,3 +1,5 @@
-<%# 追加フォームのプレースホルダ（TICKET-004）。TICKET-011 で置き換える。 %>
 <% content_for :title, "備蓄を追加 - 在庫番" %>
-<%= render "placeholder", title: "備蓄を追加", icon_name: "add_circle", testid: "stock-new-placeholder" %>
+<div data-testid="stock-new" class="mx-auto min-h-screen max-w-md bg-surface pb-10 font-body text-on-surface">
+  <%= render "form_header", title: "備蓄を追加" %>
+  <%= render "form", registration: @registration, locations: @locations, boxes: @boxes %>
+</div>

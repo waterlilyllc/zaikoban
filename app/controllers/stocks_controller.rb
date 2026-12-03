@@ -17,12 +17,36 @@ class StocksController < ApplicationController
     @autofocus_search = params[:focus] == "search"
   end
 
-  # GET /stocks/new
-  # 追加フォームのプレースホルダ（TICKET-004）。TICKET-011 で置き換える。
+  # GET /stocks/new — 追加フォーム（TICKET-011）
   def new
+    @registration = StockRegistration.new
+    load_form_options
+  end
+
+  # POST /stocks — 追加（TICKET-011）。品目の find-or-create と在庫の作成は StockRegistration が行う。
+  # 成功: 品目詳細へリダイレクトし、トースト（notice）で通知する（完了導線は TICKET-014 で作り込む）
+  # 失敗: 422 でフォームを再表示する（エラー概要と各欄のエラー）
+  def create
+    @registration = StockRegistration.new(registration_params)
+    if @registration.save
+      redirect_to item_path(@registration.item), notice: "#{@registration.item.name}を登録しました"
+    else
+      load_form_options
+      render :new, status: :unprocessable_entity
+    end
   end
 
   private
+
+  def registration_params
+    params.require(:stock).permit(:name, :quantity, :unit, :expires_on, :location_id, :box_id)
+  end
+
+  # 場所・箱の選択肢（名前順。箱は場所ごとにまとめて表示するため場所も一括で読み込む）
+  def load_form_options
+    @locations = Location.ordered.to_a
+    @boxes = Box.includes(:location).ordered.to_a
+  end
 
   # @return [Hash{Integer => BigDecimal}] item_id => 在庫数量の合計（表示中の品目のみ。0 件なら問い合わせない）
   def item_totals(stocks)

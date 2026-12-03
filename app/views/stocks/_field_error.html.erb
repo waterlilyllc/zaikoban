@@ -1,0 +1,4 @@
+<%# 入力欄ごとのエラー文（aria-describedby の参照先）。locals: registration, attribute %>
+<% if registration.errors.include?(attribute) %>
+  <p id="<%= stock_field_error_id(attribute) %>" class="mt-1 text-sm font-medium text-error"><%= registration.errors.messages_for(attribute).first %></p>
+<% end %>
