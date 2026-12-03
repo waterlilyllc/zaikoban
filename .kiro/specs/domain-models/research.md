@@ -126,3 +126,21 @@
 ### Strengths
 - アプリ層バリデーションと DB 制約（CHECK / 部分 UNIQUE / FK の on_delete）が要件ごとに対応付けられ、二重に担保されている。
 - 後続チケット（一覧・内訳・買い物・状態表示・seed）の読み取り契約が明示され、スキーマ変更なしに着手できる。
+
+---
+
+## Implementation Validation（validate-impl 結果）
+
+**判定: GO**
+
+| 観点 | 結果 |
+|---|---|
+| タスク完了 | 22/22（tasks.md すべて `[x]`） |
+| 要件トレーサビリティ | Req 1.1〜6.6 の全 AC をモデルテストで検証（6.6 は差分レビューで確認） |
+| テスト | `bin/rails test`: 95 runs, 206 assertions, 0 failures, 0 errors（既存 HomeController テスト含む・回帰なし） |
+| スキーマ | `db:rollback STEP=5` → `db:migrate` 後も `db/schema.rb` に差分なし（可逆） |
+| スコープ | 変更は `.kiro/specs/domain-models` `app/models` `db` `test/models` `test/fixtures` のみ |
+
+### 設計からの差分（Warning）
+- 名前の空白除去を 4 モデル共通の concern `NormalizesName`（`app/models/concerns/normalizes_name.rb`）に抽出。`String#strip` は全角スペースを除去しないため `[[:space:]]` で判定する。
+- Rails 7.1 には `ActiveRecord::CheckViolation` が存在しないため、CHECK 違反は `ActiveRecord::StatementInvalid`（cause が `PG::CheckViolation`）として扱う。
