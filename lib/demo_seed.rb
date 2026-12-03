@@ -7,6 +7,13 @@ class DemoSeed
 
   class ProductionNotAllowed < StandardError; end
 
+  # 投入後の各モデルの総件数（seed 定義外のレコードも含む）
+  Result = Data.define(:locations, :boxes, :items, :stocks, :shopping_list_items) do
+    def summary
+      "場所 #{locations} / 箱 #{boxes} / アイテム #{items} / 在庫 #{stocks} / 買い物リスト #{shopping_list_items}"
+    end
+  end
+
   # 場所名 => Material Symbols のアイコン名
   LOCATIONS = {
     "冷蔵庫" => "kitchen",
@@ -94,6 +101,9 @@ class DemoSeed
       end
       SHOPPING_LIST_ITEMS.each { |definition| upsert_shopping_list_item(definition) }
     end
+
+    Result.new(locations: Location.count, boxes: Box.count, items: Item.count,
+               stocks: Stock.count, shopping_list_items: ShoppingListItem.count)
   end
 
   private

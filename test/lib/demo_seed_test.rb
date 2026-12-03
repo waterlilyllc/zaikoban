@@ -145,7 +145,113 @@ class DemoSeedTest < ActiveSupport::TestCase
     assert_operator low_stock_in_list.size, :>=, 1
   end
 
+  # --- 期限・数量のバリエーション -------------------------------------------
+
+  test "期限のバリエーション 5 種（期限切れ / 3 日以内 / 4〜7 日 / 30 日超 / なし）を含む" do
+    run_seed
+    assert Stock.where(expires_on: ...TODAY).exists?, "期限切れ"
+    assert Stock.where(expires_on: TODAY..(TODAY + 3)).exists?, "3 日以内"
+    assert Stock.where(expires_on: (TODAY + 4)..(TODAY + 7)).exists?, "4〜7 日"
+    assert Stock.where(expires_on: (TODAY + 31)..).exists?, "30 日超"
+    assert Stock.where(expires_on: nil).exists?, "期限なし"
+  end
+
+  test "数量 0 と端数の在庫を含む" do
+    run_seed
+    assert Stock.where(quantity: 0).exists?, "数量 0"
+    assert Stock.pluck(:quantity).any? { |q| q != q.truncate }, "端数"
+  end
+
+  test "在庫少なめと十分なアイテムの両方を含む" do
+    items = run_seed && Item.includes(:stocks).to_a
+    low, enough = items.partition(&:low_stock?)
+    assert_includes low.map(&:name), "牛乳"               # 0.25 <= しきい値 1
+    assert_includes low.map(&:name), "トイレットペーパー" # 在庫 0
+    assert_includes low.map(&:name), "サバ缶"             # 2 <= しきい値 3
+    assert_includes enough.map(&:name), "お米"
+    assert_operator enough.size, :>=, 1
+  end
+
+  test "しきい値を設定したアイテムと設定しないアイテムの両方を含む" do
+    run_seed
+    assert Item.where(low_stock_threshold: nil).exists?
+    assert Item.where.not(low_stock_threshold: nil).exists?
+  end
+
+  # --- 冪等性・結果 ---------------------------------------------------------
+
+  test "同じ日に 2 回実行しても件数と属性が変わらない" do
+    run_seed
+    first = snapshot
+    run_seed
+    assert_equal first, snapshot
+  end
+
+  test "手動で変更した値は再実行で seed 定義の値に戻る" do
+    run_seed
+    milk = Item.find_by!(name: "牛乳")
+    milk.stocks.sole.update!(quantity: 9, expires_on: TODAY + 100)
+    milk.update!(low_stock_threshold: 5)
+    ShoppingListItem.find_by!(name: "牛乳").mark_purchased!
+    ShoppingListItem.find_by!(name: "卵").mark_unpurchased!
+
+    run_seed
+
+    milk.reload
+    assert_equal BigDecimal("0.25"), milk.stocks.sole.quantity
+    assert_equal TODAY + 2, milk.stocks.sole.expires_on
+    assert_equal 1, milk.low_stock_threshold
+    assert_not ShoppingListItem.find_by!(name: "牛乳").purchased?
+    assert ShoppingListItem.find_by!(name: "卵").purchased?
+  end
+
+  test "日付を変えて再実行すると期限が新しい実行日基準に更新される（件数は増えない）" do
+    run_seed
+    run_seed(today: TODAY + 10)
+    assert_equal 13, Stock.count
+    assert_equal TODAY + 12, Item.find_by!(name: "牛乳").earliest_expires_on
+  end
+
+  test "seed 定義に無い既存レコードは削除・変更しない" do
+    own_location = Location.create!(name: "車のトランク", icon: "directions_car")
+    own_item = Item.create!(name: "非常食セット", category: :disaster)
+    own_stock = Stock.create!(item: own_item, location: own_location, quantity: 3)
+
+    run_seed
+
+    assert_equal "directions_car", own_location.reload.icon
+    assert_equal "disaster", own_item.reload.category
+    assert_equal BigDecimal("3"), own_stock.reload.quantity
+  end
+
+  test "途中で失敗した場合は部分的なデータを残さない" do
+    failing = Class.new(DemoSeed) do
+      private
+
+      def upsert_shopping_list_item(*)
+        raise ActiveRecord::RecordInvalid, ShoppingListItem.new
+      end
+    end
+
+    assert_raises(ActiveRecord::RecordInvalid) do
+      failing.call(today: TODAY, env: env("development"), allow: nil)
+    end
+    assert_equal 0, Location.count + Box.count + Item.count + Stock.count + ShoppingListItem.count
+  end
+
+  test "投入後の件数を結果として返し、サマリ文字列を持つ" do
+    result = run_seed
+    assert_equal({ locations: 4, boxes: 4, items: 12, stocks: 13, shopping_list_items: 4 }, result.to_h)
+    assert_equal "場所 4 / 箱 4 / アイテム 12 / 在庫 13 / 買い物リスト 4", result.summary
+  end
+
   private
+
+  def snapshot
+    [Location, Box, Item, Stock, ShoppingListItem].to_h do |model|
+      [model.name, model.order(:id).map { |r| r.attributes.except("created_at", "updated_at") }]
+    end
+  end
 
   def run_seed(today: TODAY, env: self.env("development"), allow: nil)
     DemoSeed.call(today: today, env: env, allow: allow)
