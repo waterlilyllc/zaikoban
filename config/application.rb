@@ -36,6 +36,12 @@ module App
     # 表示・日付判定（期限の「残り N 日」、Date.current など）は日本時間で行う。
     # DB への保存は UTC のまま（active_record.default_timezone は既定の :utc）。
     config.time_zone = "Tokyo"
+
+    # 画面・エラーメッセージは日本語（config/locales/ja.yml）。追加の gem は使わない。
+    config.i18n.default_locale = :ja
+    config.i18n.available_locales = %i[ja en]
+    # モデルごとに full_message の書式を変えられるようにする（StockRegistration は完結した文を持つため "%{message}"）
+    config.active_model.i18n_customize_full_message = true
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

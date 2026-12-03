@@ -15,7 +15,8 @@
 #             0 件・複数件は所属先を推測しないためエラー（場所の入力を求める）
 #
 # 入力値は文字列のまま受け取り、ここで検証・変換する（量は全角を半角に正規化 → BigDecimal、期限 → Date）。
-# エラーメッセージは日本語の完結した文で持つ（ロケールは en のため。view は message を表示する）。
+# エラーメッセージは日本語の完結した文で持つ（view は message を表示する。full_message も項目名を前置しない
+# 書式にしている: config/locales/ja.yml の activemodel.errors.models.stock.format）。
 # 既存 Item のカテゴリ・目安は変更しない。単位は既存 Item に未設定のときだけ補完する。
 class StockRegistration
   include ActiveModel::Model
@@ -231,7 +232,9 @@ class StockRegistration
     end
   end
 
-  # モデル側の検証エラーをフォームの項目へ写す（対応の無い属性は :base）
+  # モデル側の検証エラーをフォームの項目へ写す（対応の無い属性は :base）。
+  # フォームのメッセージは完結した文なので、写した先の項目名（例: 「場所」）を付けた文にする。
+  # 例: Location の name の taken → location_name に「場所はすでに存在します」
   ERROR_ATTRIBUTE_MAPS = {
     "Location" => { name: :location_name },
     "Box" => { name: :box_name },
@@ -243,7 +246,17 @@ class StockRegistration
   def copy_errors(record)
     attribute_map = ERROR_ATTRIBUTE_MAPS.fetch(record.class.name, {})
     record.errors.each do |error|
-      errors.add(attribute_map.fetch(error.attribute, :base), :invalid, message: error.message)
+      attribute = attribute_map.fetch(error.attribute, :base)
+      errors.add(attribute, :invalid, message: copied_message(attribute, error))
     end
+  end
+
+  # @param attribute [Symbol] 写した先のフォームの項目
+  # @param error [ActiveModel::Error] モデル側のエラー
+  # @return [String] 項目名付きの文。:base はモデル側の full_message のまま
+  def copied_message(attribute, error)
+    return error.full_message if attribute == :base
+
+    I18n.t(:"errors.format", attribute: self.class.human_attribute_name(attribute), message: error.message)
   end
 end
