@@ -1,0 +1,33 @@
+<%#
+  空状態（TICKET-018）。データが無い・条件に一致しないときに、理由と次の行動を伝える。
+
+  locals:
+    testid      - String  ルート要素の data-testid（各画面の契約。例: "stock-list-empty"）
+    icon        - String  Material Symbols の名前（装飾。aria-hidden）
+    title       - String  状態を表す 1 文
+    description - String  任意。補足・次の行動の説明
+    action      - Hash    任意。{ label:, path:, icon: nil, testid: "empty-state-action" } の操作リンク（44px 以上）
+    compact     - Boolean 任意（既定 false）。セクション内に置く小さい表示
+
+  タイトルは見出しにしない（呼び出し側の見出し階層を壊さないため）。状態は色ではなく文言で伝える。
+%>
+<% compact = local_assigns.fetch(:compact, false) %>
+<% description = local_assigns[:description] %>
+<% action = local_assigns[:action] %>
+<div data-testid="<%= testid %>" class="<%= token_list("flex flex-col items-center text-center",
+                                                    compact ? "gap-2 rounded-xl bg-surface-container-low p-4" : "gap-3 rounded-2xl bg-surface-container-lowest p-8 shadow-[0_8px_24px_-8px_rgba(47,52,48,0.04)]") %>">
+  <%= icon icon, class: compact ? "text-[28px] text-on-surface-variant" : "text-[40px] text-on-surface-variant" %>
+  <p data-testid="empty-state-title" class="<%= token_list("font-bold text-on-surface break-all", compact ? "text-sm" : "text-base") %>"><%= title %></p>
+  <% if description %>
+    <p data-testid="empty-state-description" class="text-sm font-medium text-on-surface-variant"><%= description %></p>
+  <% end %>
+  <% if action %>
+    <%= link_to action[:path], data: { testid: action[:testid] || "empty-state-action" },
+          class: token_list("mt-1 inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-primary-container px-5 text-sm font-bold text-on-primary-container", focus_ring_class) do %>
+      <% if action[:icon] %>
+        <%= icon action[:icon], class: "text-[18px]" %>
+      <% end %>
+      <span><%= action[:label] %></span>
+    <% end %>
+  <% end %>
+</div>
