@@ -25,9 +25,11 @@ module LocationLabel
     location_of(stock)&.icon.presence || DEFAULT_ICON
   end
 
-  # 未保存の Stock では before_validation による場所補完が走らないため、箱の所属場所も見る
+  # 在庫の場所。未保存の Stock では before_validation による場所補完が走らないため、箱の所属場所も見る
+  # （内訳のまとめ ItemBreakdown もこの規則で場所を決める）
+  # @param stock [Stock]
+  # @return [Location, nil]
   def location_of(stock)
     stock.location || stock.box&.location
   end
-  private_class_method :location_of
 end

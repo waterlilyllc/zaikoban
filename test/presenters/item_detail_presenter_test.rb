@@ -9,56 +9,7 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     ItemDetailPresenter.new(item, today:)
   end
 
-  def row_for(stock, unit: "本", today: Date.current)
-    ItemDetailPresenter::BreakdownRow.from(stock, unit:, today:)
-  end
-
-  # --- 1.1 内訳行 ---
-
-  test "row joins location and box names" do
-    row = row_for(stocks(:water_disaster_box))
-
-    assert_equal "押し入れ / 防災ボックス", row.location_name
-    assert_equal stocks(:water_disaster_box).id, row.stock_id
-  end
-
-  test "row uses the location icon or the default icon" do
-    assert_equal "kitchen", row_for(stocks(:milk_fridge_new)).location_icon
-    assert_equal "location_on", row_for(stocks(:water_disaster_box)).location_icon
-  end
-
-  test "row falls back to the box location when the stock has no location" do
-    stock = Stock.new(item: items(:water), box: boxes(:pantry_food_box), quantity: 1)
-
-    assert_equal "パントリー / 食品ストック箱", row_for(stock).location_name
-    assert_equal "shelves", row_for(stock).location_icon
-  end
-
-  test "row shows 場所未設定 without location and box" do
-    stock = Stock.new(item: items(:water), quantity: 1)
-
-    assert_equal "場所未設定", row_for(stock).location_name
-    assert_equal "location_on", row_for(stock).location_icon
-  end
-
-  test "row formats quantity with unit and fractions" do
-    assert_equal "1/4本", row_for(stocks(:milk_fridge_opened)).quantity_label
-    assert_equal "3", row_for(stocks(:tissue_no_expiry), unit: nil).quantity_label
-  end
-
-  test "row has the shared expiry badge" do
-    row = row_for(stocks(:milk_fridge_opened))
-
-    assert_equal StockStatus.expiry_badge(2), row.expiry_badge
-    assert_equal Date.current + 2, row.expires_on
-  end
-
-  test "row without expiry has no badge" do
-    row = row_for(stocks(:tissue_no_expiry), unit: "箱")
-
-    assert_nil row.expiry_badge
-    assert_nil row.expires_on
-  end
+  # 内訳のまとめ（場所 → 箱 → 在庫）は ItemBreakdownTest、場所名・アイコンは LocationLabelTest で検証する（TICKET-009）
 
   # --- 1.2 ヘッダー ---
 
@@ -87,7 +38,7 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     assert_equal "食品", detail.category_label
     assert_equal :out, detail.level_badge.tone
     assert_equal "在庫なし", detail.level_badge.text
-    assert_empty detail.breakdown_rows
+    assert_empty detail.breakdown_groups
   end
 
   test "level badge is 残りわずか when total is at or below the threshold, matching Item#low_stock?" do
@@ -106,21 +57,23 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
     assert_equal :danger, detail.expiry_badge.tone
   end
 
-  test "breakdown rows are ordered by expiry with undated stocks last" do
-    Stock.create!(item: items(:milk), quantity: 2)
-    Stock.create!(item: items(:milk), location: locations(:pantry), quantity: 1, expires_on: Date.current + 1)
+  test "breakdown groups come from ItemBreakdown over the loaded stocks (TICKET-009)" do
+    groups = present(:water).breakdown_groups
 
-    rows = present(:milk).breakdown_rows
+    assert_equal ["押し入れ"], groups.map(&:name)
+    assert_equal ["防災ボックス"], groups.first.boxes.map(&:name)
+    assert_equal "12本", groups.first.subtotal_label
+  end
 
-    assert_equal [Date.current + 1, Date.current + 2, Date.current + 7, nil], rows.map(&:expires_on)
-    assert_equal "場所未設定", rows.last.location_name
+  test "flat breakdown rows are gone" do
+    assert_not_respond_to present(:milk), :breakdown_rows
+    assert_not defined?(ItemDetailPresenter::BreakdownRow)
   end
 
   test "presenter no longer carries its own tone or low-stock logic" do
     detail = present(:milk)
 
     %i[expiry_tone expiry_label low_stock?].each { |m| assert_not_respond_to detail, m }
-    %i[expiry_tone expiry_label].each { |m| assert_not_respond_to detail.breakdown_rows.first, m }
   end
 
   test "computing values does not query once stocks are loaded" do
@@ -131,7 +84,7 @@ class ItemDetailPresenterTest < ActiveSupport::TestCase
 
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
       %i[name category_label total_quantity_label expiry_badge level_badge].each { |m| detail.public_send(m) }
-      detail.breakdown_rows.each(&:location_name)
+      detail.breakdown_groups.each { |g| g.boxes.each(&:name) }
     end
 
     assert_empty queries

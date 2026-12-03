@@ -45,12 +45,10 @@ class ItemDetailPresenter
     StockStatus.level_badge(total: item.total_quantity, threshold: item.low_stock_threshold)
   end
 
-  # 内訳の行。期限の近い順、期限なしは最後（同順位は場所名 → stock id）
-  # @return [Array<BreakdownRow>]
-  def breakdown_rows
-    @breakdown_rows ||= item.stocks
-                            .map { |stock| BreakdownRow.from(stock, unit: item.unit, today:) }
-                            .sort_by { |row| [row.expires_on ? 0 : 1, row.expires_on || Date.new, row.location_name, row.stock_id.to_i] }
+  # 内訳のまとまり（場所 → 箱 → 在庫、TICKET-009）
+  # @return [Array<ItemBreakdown::LocationGroup>]
+  def breakdown_groups
+    @breakdown_groups ||= ItemBreakdown.new(item.stocks, unit: item.unit, today:).groups
   end
 
   private
