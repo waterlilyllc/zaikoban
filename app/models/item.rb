@@ -8,6 +8,7 @@ class Item < ApplicationRecord
   }.freeze
 
   has_many :stocks, dependent: :destroy
+  has_many :shopping_list_items, dependent: :nullify
 
   enum :category, CATEGORY_LABELS.keys.index_with(&:to_s), default: :other, validate: true
 

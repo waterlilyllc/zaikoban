@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_03_050004) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_03_050005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -43,6 +43,19 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_050004) do
     t.index ["name"], name: "index_locations_on_name", unique: true
   end
 
+  create_table "shopping_list_items", force: :cascade do |t|
+    t.bigint "item_id"
+    t.string "name", null: false
+    t.decimal "quantity", precision: 10, scale: 2
+    t.datetime "purchased_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_shopping_list_items_on_item_id"
+    t.index ["item_id"], name: "index_shopping_list_items_on_item_id_unpurchased", unique: true, where: "((purchased_at IS NULL) AND (item_id IS NOT NULL))"
+    t.index ["purchased_at"], name: "index_shopping_list_items_on_purchased_at"
+    t.check_constraint "quantity IS NULL OR quantity > 0::numeric", name: "shopping_list_items_quantity_positive"
+  end
+
   create_table "stocks", force: :cascade do |t|
     t.bigint "item_id", null: false
     t.bigint "location_id"
@@ -59,6 +72,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_03_050004) do
   end
 
   add_foreign_key "boxes", "locations"
+  add_foreign_key "shopping_list_items", "items", on_delete: :nullify
   add_foreign_key "stocks", "boxes"
   add_foreign_key "stocks", "items", on_delete: :cascade
   add_foreign_key "stocks", "locations"
