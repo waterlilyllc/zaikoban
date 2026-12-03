@@ -61,6 +61,15 @@ class ShoppingListItemsViewTest < ActionView::TestCase
     end
   end
 
+  test "ヘッダーとボトムナビのリンクは共有のフォーカスリングを持つ" do
+    render_index
+    links = css_select("header a[href], nav[data-testid=shopping-list-bottom-nav] a[href]")
+    assert_operator links.size, :>=, 4
+    links.each do |link|
+      assert_includes link["class"], DesignTokensHelper::FOCUS_RING_CLASSES, "#{link['href']} にフォーカスリングが無い"
+    end
+  end
+
   # --- 項目表示 -------------------------------------------------------------
 
   test "未購入の件数を見出しに表示する" do

@@ -30,6 +30,11 @@ class ShoppingListItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "買い物リスト - 在庫番"
   end
 
+  test "ホームのボトムナビの「買い物」から買い物リストへ遷移できる" do
+    get root_path
+    assert_select "nav[data-testid=home-bottom-nav] a[href=?]", shopping_list_items_path, text: /買い物/
+  end
+
   # --- 実データの表示 -------------------------------------------------------
 
   def names_in(key)
