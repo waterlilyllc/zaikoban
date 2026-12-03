@@ -1,0 +1,45 @@
+<%#
+  備蓄カード（FIX: docs/ui/stock-list-fixed.html の <article>）
+
+  locals:
+    stock - 次のメソッドに応答するオブジェクト（モデル非依存のダックタイピング）
+              #name            String       品名
+              #location_name   String       保管場所
+              #image_url       String, nil  画像 URL（nil ならプレースホルダ枠）
+              #remaining_label String       残量表示（例: "1/4"）
+              #expiry_label    String, nil  期限バッジ（例: "残り2日"、nil なら非表示）
+    url   - 詳細画面 URL（任意。詳細画面は TICKET-006 のため未指定時は "#"）
+
+  「使った」ボタンは data-stock-action="use" をフックに後続チケットで非同期連携する。
+%>
+<% url = local_assigns[:url].presence || "#" %>
+<article data-testid="stock-card" class="bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-4 shadow-[0_8px_24px_-8px_rgba(47,52,48,0.04)] relative active:scale-[0.98] transition-transform">
+  <a data-testid="stock-card-link" class="absolute inset-0 z-0 rounded-2xl" href="<%= url %>" aria-label="<%= stock.name %>の詳細"></a>
+  <div class="flex items-start gap-4">
+    <% if stock.image_url.present? %>
+      <img alt="" class="w-[56px] h-[56px] rounded-xl object-cover bg-surface-container flex-shrink-0 relative z-0" src="<%= stock.image_url %>"/>
+    <% else %>
+      <div data-testid="stock-card-image-placeholder" aria-hidden="true" class="w-[56px] h-[56px] rounded-xl object-cover bg-surface-container flex-shrink-0 relative z-0"></div>
+    <% end %>
+    <div class="flex flex-col flex-1 min-w-0 pointer-events-none">
+      <div class="flex justify-between items-start mb-1">
+        <h2 class="text-base font-bold text-on-surface truncate pr-2"><%= stock.name %></h2>
+        <span class="material-symbols-outlined text-on-surface-variant text-lg" aria-hidden="true">chevron_right</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs text-on-surface-variant mb-2 font-medium">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">kitchen</span>
+        <span><%= stock.location_name %></span>
+      </div>
+      <div class="flex items-end gap-1.5">
+        <span class="font-headline font-bold text-[24px] leading-none text-primary tracking-tight"><%= stock.remaining_label %></span>
+        <span class="text-[11px] text-on-surface-variant font-medium pb-0.5">残り</span>
+        <% if stock.expiry_label.present? %>
+          <div data-testid="stock-card-expiry" class="ml-auto bg-error-container text-on-error-container px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide"><%= stock.expiry_label %></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <div class="mt-1 relative z-10">
+    <button type="button" data-testid="stock-card-use-button" data-stock-action="use" class="w-full bg-primary-container text-on-primary-container py-3 rounded-xl text-sm font-bold shadow-sm active:bg-primary-container/80 transition-colors flex items-center justify-center gap-2">使った</button>
+  </div>
+</article>

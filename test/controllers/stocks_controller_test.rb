@@ -112,6 +112,15 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "empty state is shown inside the list container when there are no stocks" do
+    get stocks_path
+    assert_select "main[data-testid=stock-list] [data-testid=stock-list-empty]", 1 do
+      assert_select "span.material-symbols-outlined", "inventory_2"
+      assert_select "p", text: "まだ備蓄が登録されていません"
+    end
+    assert_select "[data-testid=stock-card]", 0
+  end
+
   test "layout is shared and unchanged by this screen" do
     get stocks_path
     assert_select "html[lang=ja]"
