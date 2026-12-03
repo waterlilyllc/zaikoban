@@ -94,11 +94,9 @@ sequenceDiagram
 ```ruby
 class StockCardPresenter
   DEFAULT_LOCATION_ICON = "location_on"
-  NO_LOCATION_LABEL = "場所未設定"
+  NO_LOCATION_LABEL = HomeDashboard::UNSET_LOCATION_LABEL # "場所未設定"（ホームと共通）
   LOCATION_SEPARATOR = " / "
-  FRACTIONS = { "0.25" => "1/4", "0.33" => "1/3", "0.5" => "1/2", "0.67" => "2/3", "0.75" => "3/4" } # BigDecimal キー
-  DANGER_WITHIN_DAYS = 3
-  WARNING_WITHIN_DAYS = 7
+  # 数量・期限の規則は共通フォーマッタ（QuantityLabel / ExpiryLabel、下記）に委譲する
   DETAIL_URL_PLACEHOLDER = "#" # TICKET-008 で詳細パスへ
 
   def initialize(stock, today: Date.current)
@@ -168,10 +166,37 @@ end
 
 - 期限バッジの配色（トークン）:
   - `danger`: `bg-error-container text-on-error-container`（FIX と同じ）
-  - `warning`: `bg-tertiary-fixed text-on-tertiary-fixed-variant`
+  - `warning`: `bg-tertiary-fixed text-on-tertiary-fixed`（ホームの期限バッジと同じ）
   - `normal` / 未知の値: `bg-surface-container-high text-on-surface-variant`
 - 全面リンクに `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary` を追加する（Req 5.3）。
 - バッジには `data-tone` 属性を付け、テストで検証できるようにする。
+
+### 共通フォーマッタ（TICKET-003 との共有、PR #37 マージ後に抽出）
+
+TICKET-003 のホーム presenter（`HomeDashboard::QuantityFormat` / `HomeDashboard::ExpiringStock`）とカードで同じ規則を重複させないように、`app/presenters/` 直下に抽出した。
+
+```ruby
+module QuantityLabel
+  FRACTIONS = { 0.25 => "1/4", 0.33 => "1/3", 0.5 => "1/2", 0.67 => "2/3", 0.75 => "3/4" } # BigDecimal キー
+  def self.call(quantity, unit, fractions: false) -> String
+  # 既定は小数表記（ホーム: 0.25 → "0.25"）。fractions: true で分数表記（カード: 0.25 → "1/4"、1.5 → "1 1/2"）
+  # nil は 0、unit が空なら付けない
+end
+
+module ExpiryLabel
+  URGENT_DAYS = 3   # 期限切れ〜残り3日 → :danger（ホームの urgent? と同じ）
+  WARNING_DAYS = 7  # 〜残り7日 → :warning
+  def self.days_until(expires_on, today: Date.current) -> Integer | nil
+  def self.text(days_left)    -> "期限切れ" | "今日まで" | "残りN日" | nil
+  def self.tone(days_left)    -> :danger | :warning | :normal | nil
+  def self.urgent?(days_left) -> Boolean
+end
+```
+
+- `HomeDashboard::QuantityFormat.call` は `QuantityLabel.call(quantity, unit)` に委譲する。
+- `HomeDashboard::ExpiringStock#days_left_label` と `#urgent?` は `ExpiryLabel` に委譲する。`URGENT_DAYS` は `ExpiryLabel::URGENT_DAYS` を参照する。
+- 公開インターフェースと既存テストはそのまま維持する。
+- カードの分数表記は、共通フォーマッタをフォークせず `fractions:` オプションで拡張して実現する。
 
 ## Data Models
 
@@ -194,6 +219,7 @@ end
 
 ## Testing Strategy
 
+- **Unit（`test/presenters/quantity_label_test.rb` / `expiry_label_test.rb`）**: 共通規則の網羅（小数 / 分数 / 帯分数 / 単位 / nil、期限の境界 -1・0・1・3・4・7・8 日と nil、urgent?）
 - **Unit（`test/presenters/stock_card_presenter_test.rb`）**:
   - name
   - 場所: 場所のみ / 場所 + 箱 / 箱のみ / 両方なし / アイコンあり・なし

@@ -70,6 +70,25 @@
 | TICKET-003 も `app/presenters/` を作る可能性 | ファイル名が重ならないようにし、基底クラスなどは共有しない |
 | 1/3 の丸め（0.33） | 対応表で吸収する。0.34 などは小数のまま表示する |
 
+## Addendum: TICKET-003（PR #37）との規則の共有
+
+PR #37 で `app/presenters/home_dashboard/` に次の規則が入った。
+- 期限の文言（期限切れ / 今日まで / 残りN日）
+- 至急の判定（3 日以下）
+- 数量の書式（2.0 → `2ロール`、0.25 → `0.25L`）
+
+これらはカードの規則と重複するため、マージ後に rebase して共通フォーマッタに抽出した。
+
+| 規則 | ホーム（#37） | カード（本チケット） | 共通化 |
+|------|--------------|---------------------|--------|
+| 期限の文言 | 同じ | 同じ | `ExpiryLabel.text` |
+| 至急の判定（≤3 日） | `urgent?` | `:danger` | `ExpiryLabel.tone` / `urgent?`（`URGENT_DAYS = 3`） |
+| 注意（≤7 日） | なし（3 日超はすべて tertiary 配色） | `:warning` | `ExpiryLabel::WARNING_DAYS`（ホームの挙動は変えない） |
+| 数量 | 小数表記 | 分数表記 | `QuantityLabel.call(…, fractions:)` |
+| 場所未設定 | `HomeDashboard::UNSET_LOCATION_LABEL` | 同じ文言 | カードもこの定数を参照 |
+
+- 期限バッジの warning 配色は、ホームの `bg-tertiary-fixed text-on-tertiary-fixed` に揃えた。
+
 ## Design Review（validate-design 結果）
 
 **判定: GO**
