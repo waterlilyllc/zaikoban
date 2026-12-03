@@ -176,4 +176,25 @@ class ItemBreakdownTest < ActiveSupport::TestCase
     keys = groups.map(&:key) + groups.flat_map { |g| g.boxes.map(&:key) }
     assert_equal keys.uniq, keys
   end
+
+  # --- 行の操作用の値（TICKET-010） ---
+
+  test "entries carry item name, place name and emptiness for row actions" do
+    closet = location("押し入れ", id: 1)
+    b = box("防災ボックス", closet, id: 9)
+    entries = ItemBreakdown.new([stock(quantity: 0, location: closet, box: b, id: 1), stock(quantity: 2, location: closet, id: 2)],
+                                unit: "本", today: TODAY, item_name: "保存水").groups.sole
+    boxed = entries.boxes.sole.stocks.sole
+    loose = entries.stocks.sole
+
+    assert_equal "保存水", boxed.item_name
+    assert_equal "押し入れ / 防災ボックス", boxed.place_name
+    assert_predicate boxed, :empty?
+    assert_equal "押し入れ", loose.place_name
+    assert_not_predicate loose, :empty?
+  end
+
+  test "item name defaults to nil" do
+    assert_nil breakdown([stock(location: location("x", id: 1))]).groups.sole.stocks.sole.item_name
+  end
 end

@@ -9,16 +9,15 @@
   買い物に追加（TICKET-017）:
     未追加なら POST /shopping_list の button_to（JS なし）、追加済みなら買い物リストへのリンク
     （data-item-state="in_shopping_list"）。どちらも data-item-action / data-item-id を持つ。
-  使う / 補充（TICKET-010 まで非活性）:
-    disabled ではなく aria-disabled にする（フォーカスでき、状態を読み上げられる）。
-    form の外の type="button" で JS も無いため、押しても何も起きない。
+  使う / 補充（TICKET-010）:
+    対象の在庫（場所・期限）が品目単位では決まらないため、ここには置かず、内訳の在庫行（items/_breakdown_stock）に置く。
 %>
 <% actions = local_assigns.fetch(:actions, ItemsHelper::ITEM_ACTIONS) %>
 <% in_shopping_list = local_assigns.fetch(:in_shopping_list, false) %>
 <% cell_class = "flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-3 text-sm font-bold" %>
 <section data-testid="item-actions" aria-labelledby="item-actions-heading" class="flex flex-col gap-3">
   <h2 id="item-actions-heading" class="sr-only">操作</h2>
-  <div class="grid grid-cols-3 gap-2">
+  <div class="grid grid-cols-1 gap-2">
     <% actions.each do |action| %>
       <% if action[:key] == "add_to_shopping_list" && in_shopping_list %>
         <%= link_to shopping_list_items_path,
@@ -36,18 +35,7 @@
           <%= icon action[:icon] %>
           <span><%= action[:label] %><span class="sr-only">（<%= local_assigns[:item_name] %>）</span></span>
         <% end %>
-      <% else %>
-        <button type="button"
-                aria-disabled="true"
-                aria-describedby="item-actions-note"
-                data-item-action="<%= action[:key] %>"
-                data-item-id="<%= item_id %>"
-                class="<%= token_list(cell_class, "bg-primary-container text-on-primary-container opacity-60 cursor-not-allowed", focus_ring_class) %>">
-          <%= icon action[:icon] %>
-          <span><%= action[:label] %></span>
-        </button>
       <% end %>
     <% end %>
   </div>
-  <p id="item-actions-note" class="text-xs text-on-surface-variant">使う・補充は準備中です</p>
 </section>

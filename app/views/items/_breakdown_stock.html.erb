@@ -1,14 +1,34 @@
 <%#
   内訳の在庫 1 件（TICKET-009）。場所・箱のまとまりの ul の子として描画する。
   locals:
-    stock - ItemBreakdown::StockEntry（#quantity_label / #expiry_badge（StockStatus::Badge, nil））
-  TICKET-010 で在庫ごとの操作を足すときは、この li に追加する。
+    stock - ItemBreakdown::StockEntry（#stock_id / #quantity_label / #expiry_badge（StockStatus::Badge, nil）/
+            #item_name / #place_name / #empty?）
+
+  使う・補充（TICKET-010）: ItemsHelper::STOCK_ACTIONS ごとに button_to（POST、CSRF トークン付き、JS なし）。
+    data-stock-action / data-stock-id を持ち、aria-label は見えているラベルで始めて品名・場所・数量を添える。
+    数量 0 の「使う」は aria-disabled と見た目で非活性を示す（押してもサーバが警告を返すだけで数量は変わらない）。
 %>
-<li data-testid="item-breakdown-stock" class="flex items-center gap-3 rounded-lg px-1 py-1">
+<li data-testid="item-breakdown-stock" data-stock-id="<%= stock.stock_id %>" class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-1 py-1">
   <span class="flex-1 text-sm font-medium text-on-surface"><%= stock.quantity_label %></span>
   <% if stock.expiry_badge %>
     <%= render "shared/status_badge", badge: stock.expiry_badge, testid: "item-breakdown-expiry" %>
   <% else %>
     <span data-testid="item-breakdown-no-expiry" class="text-xs text-on-surface-variant">期限なし</span>
+  <% end %>
+  <% if stock.stock_id %>
+    <div class="flex gap-2">
+      <% ItemsHelper::STOCK_ACTIONS.each do |action| %>
+        <% inert = action[:key] == "use" && stock.empty? %>
+        <%= button_to public_send(action[:path], stock.stock_id),
+              form: { class: "contents" },
+              aria: { label: stock_action_label(action[:label], stock), disabled: (inert ? "true" : nil) },
+              data: { stock_action: action[:key], stock_id: stock.stock_id },
+              class: token_list("inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl bg-primary-container px-3 text-sm font-bold text-on-primary-container",
+                                { "opacity-60" => inert }, focus_ring_class) do %>
+          <%= icon action[:icon], class: "text-lg" %>
+          <span><%= action[:label] %></span>
+        <% end %>
+      <% end %>
+    </div>
   <% end %>
 </li>

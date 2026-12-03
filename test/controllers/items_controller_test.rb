@@ -229,20 +229,71 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
 
   # --- 3.3 アクション ---
 
-  test "use and restock are inert placeholders with data hooks" do
-    # 買い物に追加は TICKET-017 で有効化（test/controllers/items_shopping_test.rb）
+  test "the actions area only offers adding to the shopping list (use / restock moved to each stock row, TICKET-010)" do
     item = items(:milk)
     get item_path(item)
 
     assert_select "section[data-testid=item-actions]" do
       assert_select "h2", "操作"
-      { "use" => "使う", "restock" => "補充" }.each do |key, label|
-        assert_select "button[type=button][aria-disabled=true][data-item-action=?][data-item-id=?][aria-describedby=item-actions-note]",
-                      key, item.id.to_s, text: /#{label}/
-      end
+      assert_select "[data-item-action]", 1
       assert_select "[data-item-action=add_to_shopping_list][data-item-id=?]", item.id.to_s, 1
-      assert_select "#item-actions-note", text: /準備中/
+      assert_select "[aria-disabled]", 0
+      assert_select "#item-actions-note", 0
     end
+  end
+
+  # --- 使う・補充（TICKET-010） ---
+
+  test "each stock row has use and restock buttons posting to the stock" do
+    ActionController::Base.allow_forgery_protection = true
+    stock = stocks(:milk_fridge_opened)
+
+    get item_path(items(:milk))
+
+    row = css_select("[data-testid=item-breakdown-stock][data-stock-id='#{stock.id}']").sole
+    { "use" => stock_consumption_path(stock), "restock" => stock_replenishment_path(stock) }.each do |action, path|
+      form = row.at_css("form[action='#{path}'][method=post]")
+      assert form, action
+      assert form.at_css("input[type=hidden][name=authenticity_token]"), action
+      button = form.at_css("button[type=submit][data-stock-action=#{action}][data-stock-id='#{stock.id}']")
+      assert button, action
+      assert_includes button["class"].split, "min-h-11", action
+      assert_includes button["class"].split, FOCUS_RING, action
+    end
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  test "row buttons have accessible names with item, place and quantity" do
+    get item_path(items(:water))
+
+    row = css_select("[data-testid=item-breakdown-stock]").sole
+    # aria-label は見えているラベル（使う / 補充）で始める（label in name）
+    assert_equal ["使う：保存水 2L（押し入れ / 防災ボックス、12本）", "補充：保存水 2L（押し入れ / 防災ボックス、12本）"],
+                 row.css("button").map { |b| b["aria-label"] }
+    assert_equal %w[使う 補充], row.css("button").map { |b| b.css("span:not(.material-symbols-outlined)").text.strip }
+  end
+
+  test "use is marked aria-disabled on an empty stock but restock stays enabled" do
+    stock = Stock.create!(item: items(:rice), location: locations(:pantry), quantity: 0)
+
+    get item_path(items(:rice))
+
+    row = css_select("[data-testid=item-breakdown-stock][data-stock-id='#{stock.id}']").sole
+    assert_equal "true", row.at_css("button[data-stock-action=use]")["aria-disabled"]
+    assert_nil row.at_css("button[data-stock-action=restock]")["aria-disabled"]
+  end
+
+  test "using from the detail page returns to it with a toast" do
+    stock = stocks(:water_disaster_box)
+    get item_path(stock.item)
+
+    post stock_consumption_path(stock), headers: { "Referer" => "http://www.example.com#{item_path(stock.item)}" }
+
+    assert_redirected_to item_path(stock.item)
+    follow_redirect!
+    assert_select "[data-testid=toast][data-toast-type=notice] p", "保存水 2Lを1本使いました（残り 11本）"
+    assert_select "[data-testid=item-breakdown-stock][data-stock-id='#{stock.id}']", text: /11本/
   end
 
   test "action buttons show a focus ring" do
