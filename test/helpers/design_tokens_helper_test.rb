@@ -69,4 +69,16 @@ class DesignTokensHelperTest < ActionView::TestCase
     assert_raises(ArgumentError) { icon("") }
     assert_raises(ArgumentError) { icon(nil) }
   end
+
+  # --- focus_ring_class ---
+
+  test "focus_ring_class shows a primary-colored outline only on keyboard focus" do
+    classes = focus_ring_class.split
+
+    assert_includes classes, "focus-visible:outline"
+    assert_includes classes, "focus-visible:outline-2"
+    assert_includes classes, "focus-visible:outline-offset-2"
+    assert_includes classes, "focus-visible:outline-primary"
+    assert classes.all? { |c| c.start_with?("focus-visible:") }, "must not show the ring on pointer focus"
+  end
 end

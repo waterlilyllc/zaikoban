@@ -2,6 +2,14 @@
 module DesignTokensHelper
   ICON_BASE_CLASS = "material-symbols-outlined".freeze
   ICON_FILLED_CLASS = "icon-filled".freeze
+  FOCUS_RING_CLASSES = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary".freeze
+
+  # リンクやボタンに付ける、キーボード操作時だけ表示されるフォーカス枠のクラス。
+  #
+  # @return [String]
+  def focus_ring_class
+    FOCUS_RING_CLASSES
+  end
 
   # Material Symbols Outlined のアイコン要素を返す。
   # 装飾アイコンとして aria-hidden="true" を常に付与する（意味はボタンの
