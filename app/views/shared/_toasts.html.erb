@@ -1,0 +1,48 @@
+<%# トーストのコンテナ（TICKET-020）。レイアウトから全画面共通で描画する。
+    flash[:notice] / flash[:alert] を ToastHelper#toast_messages で正規化して並べる。
+    ボトムナビ（z-50）と一覧画面の FAB（bottom-24）に重ならない位置に置き、
+    コンテナ自体はクリックを透過させる（各トーストのみ pointer-events-auto）。 %>
+<% messages = toast_messages %>
+<div id="toast-region" data-testid="toast-region" class="pointer-events-none fixed inset-x-0 bottom-40 z-[60] flex flex-col items-center gap-2 px-4">
+  <% messages.each do |toast| %>
+    <%= render "shared/toast", type: toast.type, message: toast.message %>
+  <% end %>
+</div>
+<% if messages.any? %>
+  <%= javascript_tag nonce: true do %>
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function dismiss(toast) {
+        if (toast.dataset.toastDismissed) return;
+        toast.dataset.toastDismissed = "true";
+        if (reduceMotion) { toast.remove(); return; }
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(function () { toast.remove(); }, 200);
+      }
+
+      document.querySelectorAll("#toast-region [data-toast]:not([data-toast-bound])").forEach(function (toast) {
+        toast.dataset.toastBound = "true";
+
+        var close = toast.querySelector("[data-toast-close]");
+        if (close) close.addEventListener("click", function () { dismiss(toast); });
+
+        var timeout = parseInt(toast.dataset.toastTimeout, 10);
+        if (!timeout) return;
+
+        var timer = null, hovered = false, focused = false;
+        function sync() {
+          clearTimeout(timer);
+          timer = (hovered || focused) ? null : setTimeout(function () { dismiss(toast); }, timeout);
+        }
+        toast.addEventListener("mouseenter", function () { hovered = true; sync(); });
+        toast.addEventListener("mouseleave", function () { hovered = false; sync(); });
+        toast.addEventListener("focusin", function () { focused = true; sync(); });
+        toast.addEventListener("focusout", function (event) {
+          if (!toast.contains(event.relatedTarget)) { focused = false; sync(); }
+        });
+        sync();
+      });
+    })();
+  <% end %>
+<% end %>

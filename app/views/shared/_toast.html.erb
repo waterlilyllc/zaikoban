@@ -1,0 +1,24 @@
+<%# 単体トースト（TICKET-020）。locals: type (:notice / :alert), message (String)
+    例: render "shared/toast", type: :notice, message: "保存しました"
+    非表示時に JS が付与する opacity-0 / translate-y-2 は Tailwind Play CDN が動的に生成する。
+    ビルド方式へ移行する場合は safelist に追加すること。 %>
+<% config = toast_config(type) %>
+<% alert = type.to_sym == :alert %>
+<div data-toast
+     data-toast-type="<%= type %>"
+     data-testid="toast"
+     role="<%= config[:role] %>"
+     <%= tag.attributes("aria-live": config[:live], "data-toast-timeout": config[:timeout]) %>
+     aria-atomic="true"
+     class="<%= token_list(
+       "pointer-events-auto w-full max-w-md flex items-start gap-3 rounded-xl px-4 py-3 shadow-lg font-body text-sm",
+       "motion-safe:transition motion-safe:duration-200 motion-reduce:transition-none",
+       "bg-error-container text-on-error-container" => alert,
+       "bg-inverse-surface text-inverse-on-surface" => !alert
+     ) %>">
+  <%= icon config[:icon], filled: true, class: token_list("shrink-0", "text-error" => alert, "text-inverse-primary" => !alert) %>
+  <p class="flex-1 leading-6"><%= message %></p>
+  <button type="button" data-toast-close aria-label="通知を閉じる" class="shrink-0 -my-1 -mr-2 rounded-full p-1 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current">
+    <%= icon "close", class: "text-xl" %>
+  </button>
+</div>
