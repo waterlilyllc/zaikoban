@@ -82,7 +82,7 @@ MVP の中心ドメインは備蓄アイテムと収納構造：
 - **View 分割**: 画面単位（home / items / shopping）でコントローラと view を対応させ、共通 UI は partial に抽出
 - **Presenter（表示データ）**: 画面固有の表示データは `app/presenters/` に置く（例: `HomeDashboard`）。view には ActiveRecord ではなく `Data.define` の不変な値オブジェクトを渡し、表示ラベル（「残りN日」など）はそこで組み立てる。partial には locals で渡し、インスタンス変数を参照しない
 - **差し替え可能なデータソース**: presenter はデータソース（決まったメソッドに応答するオブジェクト）を受け取る。デモ用の固定データ（例: `HomeDashboard::DemoSource`）と実モデル由来のデータソースは同じ契約を満たし、コントローラの 1 行で切り替える
-- **拡張可能な partial API**: 後続チケットで中身が増える部品は、行の値（ダックタイピング）の配列と、差し替え可能な行 partial を locals で受け取る（例: `items/_breakdown` の `rows:` / `row_partial:`）。モデルから作る表示値は、presenter（例: `ItemDetailPresenter`）が読み込み済みの関連だけから計算する
+- **拡張可能な partial API**: 後続チケットで中身が増える部品は、行の値（ダックタイピング）の配列と、差し替え可能な行 partial を locals で受け取る（例: `items/_breakdown` の `rows:` / `row_partial:`）。モデルから作る表示値は、presenter（例: `ItemDetailPresenter`、まとめは `ItemBreakdown`）が読み込み済みの関連だけから計算する。並び順も SQL のスコープ（`Location.ordered` など）に頼らず、同じ規則をメモリ上で再現して追加のクエリを出さない
 
 ---
 _Document patterns, not file trees. New files following patterns shouldn't require updates_

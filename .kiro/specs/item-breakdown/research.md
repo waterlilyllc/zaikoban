@@ -36,3 +36,14 @@
 - **指摘 2（対応済み）**: 場所の決定規則を二重に持たないように、`LocationLabel.location_of` を公開して共有する。
 - **指摘 3（許容）**: SQL の `Location.ordered` を使うと、追加のクエリが出る。同じ name 順をメモリ上で再現する（id を第 2 キーにして安定させる）。
 - **強み**: 外枠の partial API を変えずに、行 partial の差し替えだけで拡張できる（TICKET-008 の設計どおり）。
+
+## Implementation Validation（validate-impl）
+- **判定: GO**
+- タスク: 7 / 7 完了
+- テスト: 全体 640 runs / 2181 assertions（origin/master #47 への rebase 後） / 0 failures / 0 errors
+- 要件の追跡:
+  - Req 1–3: `ItemBreakdown` と item_breakdown_test（場所の複数、箱の複数、箱の有無の混在、場所未設定、在庫 1 件、在庫なし、並び、小計、キー）、items/_breakdown_location / _breakdown_box / _breakdown_stock
+  - Req 4: request テスト（h3 / h4 と aria-labelledby、ul / li、アイコンの aria-hidden、「小計」、見出し id の一意性、エスケープ）と、トークンスキャン
+  - Req 5: request テストのクエリ数（場所・箱・在庫の追加で不変）と presenter のクエリ 0
+  - Req 6.3: 変更は items の view・presenter、`LocationLabel`、ItemDetailPresenter だけ
+- **注意点**: 場所・箱の名前順は Ruby の文字列比較（コードポイント順）である。DB の照合順序（`Location.ordered`）とは、日本語の並びが一致しない場合がある。現状は他の画面で場所一覧を並べていないため、影響はない。
