@@ -1,16 +1,16 @@
 <section data-testid="home-actions" class="px-4 py-4">
-  <h2 class="font-display text-base font-semibold text-slate-800 mb-3">主要アクション</h2>
+  <h2 class="font-headline text-base font-semibold text-on-surface mb-3">主要アクション</h2>
   <div class="grid grid-cols-3 gap-3">
-    <button type="button" disabled class="flex flex-col items-center rounded-lg border border-slate-200 p-4 text-slate-700">
-      <span class="material-symbols-outlined text-primary">restaurant</span>
+    <button type="button" disabled class="flex flex-col items-center rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-on-surface">
+      <%= icon "restaurant", class: "text-primary" %>
       <span class="mt-1 text-xs">使う</span>
     </button>
-    <button type="button" disabled class="flex flex-col items-center rounded-lg border border-slate-200 p-4 text-slate-700">
-      <span class="material-symbols-outlined text-primary">add_circle</span>
+    <button type="button" disabled class="flex flex-col items-center rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-on-surface">
+      <%= icon "add_circle", class: "text-primary" %>
       <span class="mt-1 text-xs">補充</span>
     </button>
-    <button type="button" disabled class="flex flex-col items-center rounded-lg border border-slate-200 p-4 text-slate-700">
-      <span class="material-symbols-outlined text-secondary">shopping_cart</span>
+    <button type="button" disabled class="flex flex-col items-center rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-on-surface">
+      <%= icon "shopping_cart", class: "text-secondary" %>
       <span class="mt-1 text-xs">買い物</span>
     </button>
   </div>

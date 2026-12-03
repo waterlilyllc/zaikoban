@@ -106,6 +106,31 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\.material-symbols-outlined\.icon-filled\s*\{[^}]*font-variation-settings:[^}]*"FILL" 1/, styles)
   end
 
+  test "GET / home icons are rendered via icon helper and hidden from screen readers" do
+    get "/"
+    icons = css_select("[data-testid=home-root] .material-symbols-outlined")
+    assert_not_empty icons
+    icons.each { |node| assert_equal "true", node["aria-hidden"], "icon #{node.text} must be aria-hidden" }
+  end
+
+  test "GET / active bottom nav item shows a filled icon" do
+    get "/"
+    assert_select "[data-testid=home-bottom-nav] [aria-current=page] .material-symbols-outlined.icon-filled", text: "home"
+  end
+
+  test "GET / headings use the headline font token" do
+    get "/"
+    assert_select "[data-testid=home-header] h1.font-headline"
+    assert_select "[data-testid=home-root] h2" do |headings|
+      headings.each { |h| assert_includes h["class"].split, "font-headline" }
+    end
+  end
+
+  test "GET / home root uses the surface background token" do
+    get "/"
+    assert_select "[data-testid=home-root].bg-surface"
+  end
+
   test "GET / loads Material Symbols with display=block to avoid ligature flash" do
     get "/"
     assert_select "link[href*=?][href*=?]", "Material+Symbols+Outlined", "display=block"
