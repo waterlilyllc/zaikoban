@@ -1,0 +1,47 @@
+<%#
+  買い物リストの 1 項目
+
+  locals:
+    entry - 次のメソッドに応答するオブジェクト（通常は ShoppingListItemPresenter）
+              #id Integer / #name String / #purchased? Boolean / #status_label String
+              #quantity_label String, nil / #stock_label String, nil / #low_stock? Boolean
+              #purchased_at_label String, nil
+
+  TICKET-016 向けの契約:
+    li の id（shopping_list_item_<id>）・data-shopping-list-item-id・data-purchased で対象と状態を特定する。
+    [data-shopping-list-item-status] の要素をチェック UI（button_to など）に差し替える。
+%>
+<li id="shopping_list_item_<%= entry.id %>"
+    data-testid="shopping-list-item"
+    data-shopping-list-item-id="<%= entry.id %>"
+    data-purchased="<%= entry.purchased? %>"
+    class="flex items-start gap-3 px-4 py-3">
+  <span data-shopping-list-item-status class="shrink-0 pt-0.5">
+    <% if entry.purchased? %>
+      <%= icon "check_circle", filled: true, class: "text-secondary" %>
+    <% else %>
+      <%= icon "radio_button_unchecked", class: "text-outline" %>
+    <% end %>
+    <span class="sr-only"><%= entry.status_label %></span>
+  </span>
+  <div class="flex-1 min-w-0 flex flex-col gap-1">
+    <div class="flex items-baseline gap-2">
+      <span data-testid="shopping-list-item-name" class="<%= token_list("flex-1 truncate text-base", "font-bold text-on-surface" => !entry.purchased?, "font-medium line-through text-on-surface-variant" => entry.purchased?) %>"><%= entry.name %></span>
+      <% if entry.quantity_label %>
+        <span data-testid="shopping-list-item-quantity" class="shrink-0 font-headline text-sm font-bold text-primary"><%= entry.quantity_label %></span>
+      <% end %>
+    </div>
+    <% if entry.stock_label %>
+      <p data-testid="shopping-list-item-stock" data-low-stock="<%= entry.low_stock? %>" class="<%= token_list("flex items-center gap-1 text-xs font-medium", "text-error" => entry.low_stock?, "text-on-surface-variant" => !entry.low_stock?) %>">
+        <%= icon "inventory_2", class: "text-[14px]" %>
+        <span><%= entry.stock_label %></span>
+        <% if entry.low_stock? %>
+          <span class="rounded-md bg-error-container px-1.5 py-0.5 text-[10px] font-bold text-on-error-container">少なめ</span>
+        <% end %>
+      </p>
+    <% end %>
+    <% if entry.purchased_at_label %>
+      <p data-testid="shopping-list-item-purchased-at" class="text-xs text-on-surface-variant"><%= entry.purchased_at_label %></p>
+    <% end %>
+  </div>
+</li>

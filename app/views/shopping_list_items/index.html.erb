@@ -1,1 +1,12 @@
 <% content_for :title, "買い物リスト - 在庫番" %>
+<%# FIX HTML が無い画面のため、備蓄一覧（docs/ui/stock-list-fixed.html）の構成とデザイントークンから導出 %>
+<div data-testid="shopping-list-root" class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col relative pb-28 max-w-md mx-auto">
+  <%= render "header" %>
+  <main data-testid="shopping-list" class="flex-1 px-4 py-4 flex flex-col gap-6">
+    <%= render "section", key: "unpurchased", title: "未購入", entries: @unpurchased,
+                          count_label: "#{@unpurchased.size}件", empty_message: "買うものはありません" %>
+    <%= render "section", key: "purchased", title: "購入済み", entries: @purchased,
+                          count_label: nil, empty_message: "購入済みの項目はまだありません" %>
+  </main>
+  <%= render "bottom_nav" %>
+</div>
