@@ -8,11 +8,11 @@ class ShoppingListItemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "/shopping_list", shopping_list_items_path
   end
 
-  test "買い物リストは一覧のみをルーティングする" do
+  test "買い物リストは一覧と追加（TICKET-017）のみをルーティングする" do
     actions = Rails.application.routes.routes
       .select { |r| r.defaults[:controller] == "shopping_list_items" }
       .map { |r| r.defaults[:action] }
-    assert_equal ["index"], actions.uniq
+    assert_equal %w[create index], actions.uniq.sort
   end
 
   test "既存のルートを維持する" do

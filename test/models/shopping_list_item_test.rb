@@ -127,4 +127,31 @@ class ShoppingListItemTest < ActiveSupport::TestCase
     assert_nil entry.item_id
     assert_equal "牛乳", entry.name
   end
+
+  # --- unpurchased_item_ids（TICKET-017） ---
+
+  def queries_during(&)
+    queries = []
+    callback = ->(*, payload) { queries << payload[:sql] unless %w[SCHEMA TRANSACTION].include?(payload[:name]) }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &)
+    queries
+  end
+
+  test "未購入の項目を持つ品目の id を 1 クエリで返し、購入済みのみの品目と nil は除く" do
+    ids = [items(:milk).id, items(:tissue).id, items(:rice).id, nil]
+    result = nil
+
+    queries = queries_during { result = ShoppingListItem.unpurchased_item_ids(ids) }
+
+    assert_equal Set[items(:milk).id], result
+    assert_equal 1, queries.size
+  end
+
+  test "空の入力では問い合わせずに空集合を返す" do
+    result = nil
+    queries = queries_during { result = ShoppingListItem.unpurchased_item_ids([nil]) }
+
+    assert_equal Set.new, result
+    assert_empty queries
+  end
 end

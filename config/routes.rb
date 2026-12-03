@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   root "home#index"
   resources :stocks, only: %i[index new create]
   resources :items, only: :show
-  resources :shopping_list_items, only: :index, path: "shopping_list" do
+  resources :shopping_list_items, only: %i[index create], path: "shopping_list" do
     resource :purchase, only: %i[create destroy], module: :shopping_list_items
   end
 
