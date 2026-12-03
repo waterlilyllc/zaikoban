@@ -86,12 +86,14 @@ class StockCardPresenterTest < ActiveSupport::TestCase
     assert_equal "0", present(build_stock(quantity: nil)).remaining_label
   end
 
-  # --- 1.4 expiry_label / expiry_tone ---
+  # --- 1.4 期限（expiry_badge。TICKET-019 で expiry_label / expiry_tone を置き換え） ---
 
-  test "expiry label and tone are nil without an expiry date" do
-    presenter = present(build_stock(expires_on: nil))
-    assert_nil presenter.expiry_label
-    assert_nil presenter.expiry_tone
+  test "expiry badge is nil without an expiry date" do
+    assert_nil present(build_stock(expires_on: nil)).expiry_badge
+  end
+
+  test "legacy expiry_label / expiry_tone are removed in favour of expiry_badge" do
+    %i[expiry_label expiry_tone].each { |m| assert_not_respond_to present, m }
   end
 
   {
@@ -106,23 +108,23 @@ class StockCardPresenterTest < ActiveSupport::TestCase
     365 => ["残り365日", :normal]
   }.each do |offset, (label, tone)|
     test "expiry #{offset} days from today is labelled #{label} with #{tone} tone" do
-      presenter = present(build_stock(expires_on: TODAY + offset))
-      assert_equal label, presenter.expiry_label
-      assert_equal tone, presenter.expiry_tone
+      badge = present(build_stock(expires_on: TODAY + offset)).expiry_badge
+      assert_equal label, badge.text
+      assert_equal tone, badge.tone
     end
   end
 
   test "expiry is computed against the injected today" do
     stock = build_stock(expires_on: Date.new(2026, 12, 10))
-    assert_equal "残り7日", present(stock, today: Date.new(2026, 12, 3)).expiry_label
-    assert_equal "今日まで", present(stock, today: Date.new(2026, 12, 10)).expiry_label
-    assert_equal "期限切れ", present(stock, today: Date.new(2026, 12, 11)).expiry_label
+    assert_equal "残り7日", present(stock, today: Date.new(2026, 12, 3)).expiry_badge.text
+    assert_equal "今日まで", present(stock, today: Date.new(2026, 12, 10)).expiry_badge.text
+    assert_equal "期限切れ", present(stock, today: Date.new(2026, 12, 11)).expiry_badge.text
   end
 
   test "today defaults to Date.current" do
     travel_to Time.zone.local(2026, 12, 3, 12) do
       presenter = StockCardPresenter.new(build_stock(expires_on: Date.new(2026, 12, 5)))
-      assert_equal "残り2日", presenter.expiry_label
+      assert_equal "残り2日", presenter.expiry_badge.text
     end
   end
 
@@ -137,7 +139,7 @@ class StockCardPresenterTest < ActiveSupport::TestCase
     callback = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:cached] }
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
       presenter = present(stock)
-      %i[name location_name location_icon image_url remaining_label expiry_label expiry_tone url].each do |m|
+      %i[name location_name location_icon image_url remaining_label expiry_badge url].each do |m|
         presenter.public_send(m)
       end
     end
