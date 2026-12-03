@@ -1,9 +1,10 @@
-<main data-testid="home-root" class="max-w-md mx-auto min-h-screen pb-20 bg-surface">
+<main data-testid="home-root" class="max-w-md mx-auto min-h-screen pb-40 bg-surface">
   <%= render "header" %>
   <%= render "summary", summary: @dashboard.summary %>
   <%= render "actions" %>
   <%= render "expiring", stocks: @dashboard.expiring_stocks %>
   <%= render "restock", items: @dashboard.restock_items %>
   <%= render "unstored", stocks: @dashboard.unstored_stocks %>
+  <%= render "fab" %>
   <%= render "bottom_nav" %>
 </main>

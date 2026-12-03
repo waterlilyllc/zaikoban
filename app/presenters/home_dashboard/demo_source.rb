@@ -8,19 +8,21 @@ class HomeDashboard
     # デモの「在庫あり」件数（カードとして表示しない品目も含む想定の総数）
     IN_STOCK_COUNT = 24
 
+    # id は詳細画面へのリンク用の固定値（詳細はプレースホルダで DB を見ないため、不透明な値でよい）。
+
     # 期限データ。期限日は基準日からの相対日数で持ち、いつ見ても同じ表示になるようにする。
     EXPIRING = [
-      { name: "牛乳", quantity: 1, unit: "本", location_name: "冷蔵庫", days_from_today: 2 },
-      { name: "レトルトカレー", quantity: 3, unit: "個", location_name: "キッチン棚", days_from_today: 12 }
+      { id: 1, name: "牛乳", quantity: 1, unit: "本", location_name: "冷蔵庫", days_from_today: 2 },
+      { id: 2, name: "レトルトカレー", quantity: 3, unit: "個", location_name: "キッチン棚", days_from_today: 12 }
     ].freeze
 
     RESTOCK = [
-      { name: "トイレットペーパー", quantity: 2, threshold: 6, unit: "ロール" },
-      { name: "ミネラルウォーター 2L", quantity: 1, threshold: 6, unit: "本" }
+      { id: 3, name: "トイレットペーパー", quantity: 2, threshold: 6, unit: "ロール" },
+      { id: 4, name: "ミネラルウォーター 2L", quantity: 1, threshold: 6, unit: "本" }
     ].freeze
 
     UNSTORED = [
-      { name: "ティッシュペーパー", quantity: 5, unit: "箱" }
+      { id: 5, name: "ティッシュペーパー", quantity: 5, unit: "箱" }
     ].freeze
 
     # @param today [Date] 期限日の基準日

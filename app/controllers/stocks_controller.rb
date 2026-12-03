@@ -8,4 +8,15 @@ class StocksController < ApplicationController
     today = Date.current
     @stocks = DummyStocks.build(today:).map { |stock| StockCardPresenter.new(stock, today:) }
   end
+
+  # GET /stocks/:id
+  # 詳細画面のプレースホルダ（TICKET-004）。TICKET-008 で置き換える。
+  # params[:id] は参照しない（DB も見ない）。
+  def show
+  end
+
+  # GET /stocks/new
+  # 追加フォームのプレースホルダ（TICKET-004）。TICKET-011 で置き換える。
+  def new
+  end
 end

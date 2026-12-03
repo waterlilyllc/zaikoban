@@ -14,11 +14,18 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     assert_routing "/up", controller: "rails/health", action: "show"
   end
 
-  test "only the index action is routed for stocks" do
+  test "only index, show and new are routed for stocks (TICKET-004)" do
     stock_actions = Rails.application.routes.routes
       .select { |r| r.defaults[:controller] == "stocks" }
       .map { |r| r.defaults[:action] }
-    assert_equal ["index"], stock_actions.uniq
+    assert_equal %w[index new show], stock_actions.uniq.sort
+  end
+
+  test "/stocks/new and /stocks/:id resolve to placeholder actions" do
+    assert_routing "/stocks/new", controller: "stocks", action: "new"
+    assert_routing "/stocks/1", controller: "stocks", action: "show", id: "1"
+    assert_equal "/stocks/new", new_stock_path
+    assert_equal "/stocks/3", stock_path(3)
   end
 
   test "GET /stocks responds with 200 OK as HTML" do
@@ -92,9 +99,9 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     chips.drop(1).each { |c| assert_includes c["class"].split, "bg-surface-container-high" }
   end
 
-  test "FAB is a labelled add button" do
+  test "FAB is a labelled link to the add form (TICKET-004)" do
     get stocks_path
-    assert_select "button[type=button][data-testid=stock-list-fab][aria-label=?]", "備蓄を追加" do
+    assert_select "a[href=?][data-testid=stock-list-fab][aria-label=?]", "/stocks/new", "備蓄を追加" do
       assert_select "span.material-symbols-outlined", "add"
     end
   end

@@ -1,20 +1,29 @@
 <%#
   ホームのカード一覧セクション共通枠（render layout: で使う）
   locals:
-    testid - section の data-testid
-    title  - 見出し（h2）
-    items  - 表示する値オブジェクトの配列
-  ブロック: |item| を受け取り、1 件分のカードを返す（<li> はこの枠が付ける）
+    testid       - section の data-testid
+    title        - 見出し（h2）
+    items        - 表示する値オブジェクトの配列
+    see_all_path - 「すべて見る」のリンク先（一覧＋絞り込みヒント。0 件でも表示する）
+    item_path    - item を受け取りカードのリンク先を返す Proc
+  ブロック: |item| を受け取り、1 件分のカードを返す（<li> とカード全体のリンクはこの枠が付ける）
   items が空なら簡易メッセージを表示する（本格的な空状態 UI は TICKET-018）。
 %>
 <section data-testid="<%= testid %>" class="px-4 py-4">
-  <h2 class="font-headline text-base font-semibold text-on-surface mb-3"><%= title %></h2>
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="font-headline text-base font-semibold text-on-surface"><%= title %></h2>
+    <%= link_to "すべて見る", see_all_path, aria: { label: "#{title}をすべて見る" }, class: token_list("rounded text-sm font-bold text-primary", focus_ring_class) %>
+  </div>
   <% if items.empty? %>
     <p data-testid="section-empty" class="rounded-xl bg-surface-container-low p-4 text-sm text-on-surface-variant">該当するものはありません</p>
   <% else %>
     <ul class="flex flex-col gap-3">
       <% items.each do |item| %>
-        <li><%= yield item %></li>
+        <li>
+          <%= link_to item_path.call(item), class: token_list("block rounded-xl", focus_ring_class) do %>
+            <%= yield item %>
+          <% end %>
+        </li>
       <% end %>
     </ul>
   <% end %>
