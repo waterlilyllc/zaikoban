@@ -70,4 +70,61 @@ class ItemTest < ActiveSupport::TestCase
     assert_not item.valid?
     assert_includes item.errors.attribute_names, :low_stock_threshold
   end
+
+  # --- 集計・状態判定 -------------------------------------------------------
+
+  test "total_quantity は在庫数量の合計（小数を含む）" do
+    assert_equal BigDecimal("1.25"), items(:milk).total_quantity
+  end
+
+  test "total_quantity は在庫が無ければ 0" do
+    assert_equal 0, items(:rice).total_quantity
+    assert_equal 0, Item.new(name: "未保存").total_quantity
+  end
+
+  test "total_quantity は関連ロード済みでも同じ値を追加クエリ無しで返す" do
+    item = Item.includes(:stocks).find(items(:milk).id)
+    queries = count_queries { assert_equal BigDecimal("1.25"), item.total_quantity }
+    assert_equal 0, queries
+  end
+
+  test "earliest_expires_on は最も近い期限を返す" do
+    assert_equal Date.current + 2, items(:milk).earliest_expires_on
+  end
+
+  test "earliest_expires_on は期限付きの在庫が無ければ nil" do
+    assert_nil items(:tissue).earliest_expires_on
+    assert_nil items(:rice).earliest_expires_on
+  end
+
+  test "earliest_expires_on は関連ロード済みでも同じ値を返す" do
+    item = Item.includes(:stocks).find(items(:milk).id)
+    queries = count_queries { assert_equal Date.current + 2, item.earliest_expires_on }
+    assert_equal 0, queries
+  end
+
+  test "low_stock? はしきい値が設定されていれば合計量がしきい値以下で true" do
+    milk = items(:milk) # 合計 1.25, しきい値 1
+    assert_not milk.low_stock?
+    milk.low_stock_threshold = 1.25
+    assert milk.low_stock?
+  end
+
+  test "low_stock? はしきい値未設定なら合計量 0 のときだけ true" do
+    assert items(:rice).low_stock?        # 在庫なし
+    assert_not items(:tissue).low_stock?  # 在庫 3
+  end
+
+  test "low_stock? はしきい値 6 に対し 12 本なら false" do
+    assert_not items(:water).low_stock?
+  end
+
+  private
+
+  def count_queries(&block)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+    count
+  end
 end
