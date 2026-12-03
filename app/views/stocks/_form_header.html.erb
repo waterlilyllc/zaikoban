@@ -1,6 +1,7 @@
-<%# 追加フォームのヘッダー（戻るリンク・見出し）。locals: title - String %>
+<%# 追加フォームのヘッダー（戻るリンク・見出し）。locals: title - String。戻り先は操作元（ホーム・一覧・品目詳細）、既定は一覧（TICKET-014） %>
 <header class="sticky top-0 z-10 flex items-center gap-2 border-b border-outline-variant bg-surface px-4 py-3">
-  <%= link_to stocks_path, aria: { label: "備蓄一覧へ戻る" }, class: token_list("-ml-2 inline-flex items-center justify-center rounded-full p-2 text-primary hover:bg-surface-container-high transition-colors", focus_ring_class) do %>
+  <% back = back_link(default: stocks_path, from: %w[home#index stocks#index items#show]) %>
+  <%= link_to back.path, aria: { label: back.label }, data: { testid: "back-link" }, class: token_list("-ml-2 inline-flex items-center justify-center rounded-full p-2 text-primary hover:bg-surface-container-high transition-colors", focus_ring_class) do %>
     <%= icon "arrow_back" %>
   <% end %>
   <h1 class="font-headline text-lg font-bold text-primary"><%= title %></h1>

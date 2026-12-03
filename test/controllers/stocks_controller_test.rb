@@ -76,7 +76,7 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     get stocks_path
     assert_select "header[data-testid=stock-list-header]" do
       assert_select "h1", "備蓄"
-      assert_select "a[href=?][aria-label=?]", root_path, "戻る" do
+      assert_select "a[href=?][aria-label=?]", root_path, "ホームへ戻る" do
         assert_select "span.material-symbols-outlined", "arrow_back"
       end
     end

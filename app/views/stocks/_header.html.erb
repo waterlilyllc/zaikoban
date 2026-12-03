@@ -1,5 +1,6 @@
 <header data-testid="stock-list-header" class="bg-surface-container-low sticky top-0 z-40 flex items-center justify-between px-6 py-4 w-full max-w-none">
-  <%= link_to root_path, aria: { label: "戻る" }, class: "inline-flex items-center justify-center text-primary hover:bg-surface-container-high transition-colors p-2 -ml-2 rounded-full active:scale-95 transition-transform duration-200" do %>
+  <% back = back_link(default: root_path) %>
+  <%= link_to back.path, aria: { label: back.label }, data: { testid: "back-link" }, class: "#{focus_ring_class} inline-flex items-center justify-center text-primary hover:bg-surface-container-high transition-colors p-2 -ml-2 rounded-full active:scale-95 transition-transform duration-200" do %>
     <%= icon "arrow_back" %>
   <% end %>
   <h1 class="text-xl font-bold text-primary font-headline tracking-wider leading-relaxed absolute left-1/2 -translate-x-1/2">備蓄</h1>
