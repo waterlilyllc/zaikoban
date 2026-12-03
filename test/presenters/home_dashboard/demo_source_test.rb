@@ -13,6 +13,15 @@ class HomeDashboard::DemoSourceTest < ActiveSupport::TestCase
     assert_equal 1, @source.unstored_stocks.size
   end
 
+  test "every card has a unique fixed id for the detail link (TICKET-004)" do
+    ids = (@source.expiring_stocks + @source.restock_items + @source.unstored_stocks).map(&:id)
+
+    assert_equal [1, 2, 3, 4, 5], ids
+    assert_equal ids, HomeDashboard::DemoSource.new(today: TODAY + 30).then { |s|
+      (s.expiring_stocks + s.restock_items + s.unstored_stocks).map(&:id)
+    }
+  end
+
   test "returns value objects with name, quantity and unit" do
     records = @source.expiring_stocks + @source.restock_items + @source.unstored_stocks
 

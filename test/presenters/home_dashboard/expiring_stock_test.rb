@@ -3,6 +3,7 @@ require "test_helper"
 class HomeDashboard::ExpiringStockTest < ActiveSupport::TestCase
   def build(**overrides)
     HomeDashboard::ExpiringStock.new(
+      id: 1,
       name: "牛乳", quantity: 1, unit: "本", location_name: "冷蔵庫",
       expires_on: Date.new(2026, 12, 5), days_left: 2, **overrides
     )

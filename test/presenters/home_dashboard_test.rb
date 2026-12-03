@@ -5,14 +5,14 @@ class HomeDashboardTest < ActiveSupport::TestCase
   StubSource = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks, keyword_init: true)
 
   def expiring(name, expires_on, days_left)
-    HomeDashboard::ExpiringStock.new(name:, quantity: 1, unit: "個", location_name: nil, expires_on:, days_left:)
+    HomeDashboard::ExpiringStock.new(id: name.hash, name:, quantity: 1, unit: "個", location_name: nil, expires_on:, days_left:)
   end
 
   setup do
     today = Date.new(2026, 12, 3)
     @summary = HomeDashboard::Summary.new(in_stock_count: 10, expiring_count: 7, restock_count: 5, unstored_count: 3)
-    @restock = [HomeDashboard::RestockItem.new(name: "米", quantity: 1, threshold: 2, unit: "袋")]
-    @unstored = [HomeDashboard::UnstoredStock.new(name: "洗剤", quantity: 2, unit: "本")]
+    @restock = [HomeDashboard::RestockItem.new(id: 10, name: "米", quantity: 1, threshold: 2, unit: "袋")]
+    @unstored = [HomeDashboard::UnstoredStock.new(id: 11, name: "洗剤", quantity: 2, unit: "本")]
     @source = StubSource.new(
       summary: @summary,
       expiring_stocks: [

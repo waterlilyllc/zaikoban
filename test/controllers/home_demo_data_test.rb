@@ -97,7 +97,7 @@ class HomeDemoDataTest < ActionDispatch::IntegrationTest
     name = %(<script>alert("x")</script>)
     source = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks).new(
       HomeDashboard::Summary.new(in_stock_count: 1, expiring_count: 0, restock_count: 0, unstored_count: 1), [], [],
-      [HomeDashboard::UnstoredStock.new(name:, quantity: 1, unit: "個")]
+      [HomeDashboard::UnstoredStock.new(id: 1, name:, quantity: 1, unit: "個")]
     )
 
     HomeDashboard::DemoSource.stub(:new, source) { get "/" }

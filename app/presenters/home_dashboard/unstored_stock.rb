@@ -1,10 +1,11 @@
 class HomeDashboard
   # しまい待ち（購入済み・収納場所未設定）カード 1 件分の表示データ。
   #
+  # @!attribute id [Integer] 詳細画面へのリンクに使う識別子（TICKET-004）
   # @!attribute name [String] 品名
   # @!attribute quantity [Numeric] 数量
   # @!attribute unit [String, nil] 単位
-  UnstoredStock = Data.define(:name, :quantity, :unit) do
+  UnstoredStock = Data.define(:id, :name, :quantity, :unit) do
     def quantity_label
       QuantityFormat.call(quantity, unit)
     end
