@@ -2,15 +2,15 @@
 
 > 進め方: **TDD 厳守**。各 sub-task は Red（失敗テスト先行）→ Green（最小実装）→ Refactor の順に進める。テストは Docker（`zaikoban_test_a`）で実行する。
 
-- [ ] 1. デザイントークン定義元を TDD で作成する
-- [ ] 1.1 トークン値の単体テストを Red で追加する
+- [x] 1. デザイントークン定義元を TDD で作成する
+- [x] 1.1 トークン値の単体テストを Red で追加する
   - カラーが FIX HTML と同じ 47 色であること、primary / secondary / surface / on-surface-variant の値、全値が小文字 6 桁 hex であることを検証する
   - 角丸 4 段階（DEFAULT / lg / xl / full）の値を検証する
   - フォントの順序（本文は Noto Sans JP 先頭、見出し・ラベルは Plus Jakarta Sans → Noto Sans JP、全て末尾 sans-serif、display は headline と同値）を検証する
   - 全定数と theme.extend 相当の構造が frozen であることを検証する
   - 定義元が未作成のため失敗することを確認する（Red）
   - _Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 3.1, 4.1, 4.2, 4.3, 9.1, 9.5_
-- [ ] 1.2 トークン定義元モジュールを実装し Green にする
+- [x] 1.2 トークン定義元モジュールを実装し Green にする
   - FIX HTML の `tailwind.config` からカラー・角丸・フォントを転記し、frozen なデータとして公開する
   - Tailwind の theme.extend 形式（colors / borderRadius / fontFamily）で返すインターフェースを提供する
   - gem 追加や設定変更なしで autoload されることを確認する
