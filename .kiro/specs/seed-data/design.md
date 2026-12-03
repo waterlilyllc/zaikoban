@@ -103,7 +103,7 @@ class DemoSeed
 
   # 投入後の各モデル件数（DB 全体の件数）
   Result = Data.define(:locations, :boxes, :items, :stocks, :shopping_list_items) do
-    def summary -> String   # "場所 4 / 箱 4 / アイテム 12 / 在庫 13 / 買い物 4"
+    def summary -> String   # "場所 4 / 箱 4 / アイテム 12 / 在庫 13 / 買い物リスト 4"
   end
 
   def self.call(**options) -> Result

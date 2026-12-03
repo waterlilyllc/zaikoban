@@ -99,3 +99,22 @@
 ### Strengths
 - ロジックを `DemoSeed` に分離し `today:` / `env:` / `allow:` を注入可能にしたことで、相対日付・環境ガードを決定的にテストできる。
 - バリエーション（期限 5 種・数量 4 種・買い物 2 状態）と各データ行の「意図」が表で対応付けられ、UI チケットが状態表示を確認しやすい。
+
+---
+
+## Implementation Validation（validate-impl 結果）
+
+**判定: GO**
+
+| 観点 | 結果 |
+|---|---|
+| タスク完了 | tasks.md すべて `[x]` |
+| 要件トレーサビリティ | Req 1.1〜8.3 を `test/lib/demo_seed_test.rb`（30 テスト）で検証。8.3 は差分レビューで確認 |
+| テスト | `bin/rails test`: 160 runs, 652 assertions, 0 failures, 0 errors（既存テストの回帰なし） |
+| 実環境 | `zaikoban_dev_b` で `db:seed` を 2 回実行 → 件数同一、全レコード属性のダイジェスト一致 |
+| production ガード | `RAILS_ENV=production bin/rails db:seed` が `DemoSeed::ProductionNotAllowed` で終了することを確認 |
+| スコープ | 変更は `db/seeds.rb` `lib/demo_seed.rb` `test/lib/demo_seed_test.rb` と本 spec のみ。スキーマ変更なし |
+
+### 補足（Warning）
+- ロールバックのテスト（Req 6.4）は、骨格実装時点のトランザクションで既に満たされていたため Red を経ずに Green となった（特性テスト）。Rails のトランザクショナルテストは外側トランザクションが非 joinable のため、`ApplicationRecord.transaction` はセーブポイントとして動作し、例外時にロールバックされることを確認済み。
+- 期限・購入日時の基準日 `Date.current` は `config.time_zone` 未設定のため UTC。JST の 0〜9 時に実行すると前日基準になる。
