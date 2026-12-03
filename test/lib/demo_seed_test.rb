@@ -63,6 +63,88 @@ class DemoSeedTest < ActiveSupport::TestCase
     ].sort, boxes.sort
   end
 
+  # --- アイテム・在庫 -------------------------------------------------------
+
+  test "アイテム 12 件・在庫 13 件を作成する" do
+    run_seed
+    assert_equal 12, Item.count
+    assert_equal 13, Stock.count
+  end
+
+  test "日本語の現実的な品目名を含む" do
+    run_seed
+    names = Item.pluck(:name)
+    %w[牛乳 お米 トイレットペーパー 保存水\ 2L].each { |name| assert_includes names, name }
+  end
+
+  test "FIX UI のカテゴリチップ（食品・日用品・飲料・防災）をすべて網羅する" do
+    run_seed
+    assert_empty %w[food daily drink disaster] - Item.distinct.pluck(:category)
+  end
+
+  test "FIX UI のサンプルカード（牛乳・冷蔵庫・1/4 残り・残り2日）を再現する" do
+    run_seed
+    stock = Item.find_by!(name: "牛乳").stocks.sole
+    assert_equal "冷蔵庫", stock.location.name
+    assert_equal BigDecimal("0.25"), stock.quantity
+    assert_equal TODAY + 2, stock.expires_on
+  end
+
+  test "複数の場所に在庫を持つアイテム（内訳が複数行）を含む" do
+    run_seed
+    multi = Item.joins(:stocks).group(:id).having("COUNT(DISTINCT stocks.location_id) > 1").count
+    assert_operator multi.size, :>=, 1
+    water = Item.find_by!(name: "保存水 2L")
+    assert_equal %w[パントリー 押し入れ], water.stocks.map { |s| s.location.name }.sort
+  end
+
+  test "箱に入った在庫と箱を指定しない在庫の両方を含み、箱の場所と整合する" do
+    run_seed
+    assert Stock.where.not(box_id: nil).exists?
+    assert Stock.where(box_id: nil).exists?
+    Stock.where.not(box_id: nil).includes(:box).each do |stock|
+      assert_equal stock.box.location_id, stock.location_id
+    end
+  end
+
+  test "期限は実行日からの相対日数で決まる" do
+    run_seed(today: Date.new(2030, 1, 1))
+    assert_equal Date.new(2030, 1, 3), Item.find_by!(name: "牛乳").earliest_expires_on
+    assert_equal Date.new(2029, 12, 31), Item.find_by!(name: "ヨーグルト").earliest_expires_on
+  end
+
+  test "実行日を省略すると Date.current を基準にする" do
+    DemoSeed.call(env: env("development"), allow: nil)
+    assert_equal Date.current + 2, Item.find_by!(name: "牛乳").earliest_expires_on
+  end
+
+  # --- 買い物リスト ---------------------------------------------------------
+
+  test "買い物リスト項目 4 件（未購入 3・購入済み 1）を作成する" do
+    run_seed
+    assert_equal 4, ShoppingListItem.count
+    assert_equal %w[キッチンペーパー トイレットペーパー 牛乳].sort, ShoppingListItem.unpurchased.pluck(:name).sort
+    assert_equal %w[卵], ShoppingListItem.purchased.pluck(:name)
+  end
+
+  test "購入済み項目の購入日時は実行日の前日" do
+    run_seed
+    assert_equal TODAY - 1, ShoppingListItem.purchased.sole.purchased_at.to_date
+  end
+
+  test "Item に紐づく項目と紐づかない項目の両方を含む" do
+    run_seed
+    assert ShoppingListItem.where.not(item_id: nil).exists?
+    assert_nil ShoppingListItem.find_by!(name: "キッチンペーパー").item
+    assert_equal Item.find_by!(name: "トイレットペーパー"), ShoppingListItem.find_by!(name: "トイレットペーパー").item
+  end
+
+  test "在庫少なめのアイテムが未購入の買い物項目に含まれる" do
+    run_seed
+    low_stock_in_list = ShoppingListItem.unpurchased.includes(:item).filter_map(&:item).select(&:low_stock?)
+    assert_operator low_stock_in_list.size, :>=, 1
+  end
+
   private
 
   def run_seed(today: TODAY, env: self.env("development"), allow: nil)
