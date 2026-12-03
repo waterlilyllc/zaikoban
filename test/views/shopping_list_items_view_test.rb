@@ -32,7 +32,7 @@ class ShoppingListItemsViewTest < ActionView::TestCase
   test "ヘッダーはホームへ戻るリンクと画面名を持つ" do
     render_index
     assert_select "header[data-testid=shopping-list-header]" do
-      assert_select "a[href=?][aria-label=戻る]", root_path
+      assert_select "a[href=?][aria-label=ホームへ戻る]", root_path
       assert_select "h1", "買い物リスト"
     end
   end

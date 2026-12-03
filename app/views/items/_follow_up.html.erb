@@ -1,0 +1,45 @@
+<%#
+  在庫の追加後の完了バナー（TICKET-014）。追加直後の品目詳細にだけ表示する。
+  locals:
+    follow_up - RegistrationFollowUp（#prefill / #place_label）
+
+  - 登録結果の読み上げはトースト（role=status）が担うため、ここは live region にしない（二重読み上げを避ける）
+  - 自動では消さない。閉じるボタンは JS が有効なときだけ表示し、閉じたら本文（#item-detail-main）へフォーカスを移す
+%>
+<section data-testid="registration-follow-up" data-follow-up aria-labelledby="registration-follow-up-title"
+         class="relative flex flex-col gap-3 rounded-2xl bg-secondary-container p-4 text-on-secondary-container">
+  <div class="flex flex-col gap-1 pr-10">
+    <h2 id="registration-follow-up-title" class="font-headline text-base font-bold">続けて操作</h2>
+    <% if follow_up.place_label %>
+      <p data-testid="follow-up-place" class="text-sm">場所: <%= follow_up.place_label %>（続けて追加で引き継ぎます）</p>
+    <% end %>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to new_stock_path(follow_up.prefill), data: { testid: "follow-up-continue" },
+          class: token_list("inline-flex min-h-11 items-center gap-1 rounded-full bg-primary px-4 text-sm font-bold text-on-primary", focus_ring_class) do %>
+      <%= icon "add" %>続けて追加
+    <% end %>
+    <%= link_to stocks_path, data: { testid: "follow-up-list" },
+          class: token_list("inline-flex min-h-11 items-center gap-1 rounded-full border border-outline bg-surface px-4 text-sm font-bold text-primary", focus_ring_class) do %>
+      <%= icon "list" %>一覧へ
+    <% end %>
+  </div>
+  <button type="button" hidden data-follow-up-close aria-label="完了の案内を閉じる"
+          class="<%= token_list("absolute right-2 top-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-surface/40", focus_ring_class) %>">
+    <%= icon "close" %>
+  </button>
+</section>
+<%= javascript_tag nonce: true do %>
+  (function () {
+    document.querySelectorAll("[data-follow-up]").forEach(function (banner) {
+      var close = banner.querySelector("[data-follow-up-close]");
+      if (!close) return;
+      close.hidden = false;
+      close.addEventListener("click", function () {
+        banner.remove();
+        var main = document.getElementById("item-detail-main");
+        if (main) main.focus();
+      });
+    });
+  })();
+<% end %>

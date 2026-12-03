@@ -3,8 +3,6 @@ require "minitest/mock"
 
 # TICKET-017: 他画面から買い物リストへの追加 POST /shopping_list
 class ShoppingListItemsCreateTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   # 操作元（トーストを描画できる実在の画面）
   ORIGIN = "http://www.example.com/stocks".freeze
 

@@ -17,20 +17,24 @@ class StocksController < ApplicationController
     @autofocus_search = params[:focus] == "search"
   end
 
-  # GET /stocks/new — 追加フォーム（TICKET-011）
-  # name パラメータがあれば名前の欄の初期値にする（アイテム詳細の「在庫を追加する」から。TICKET-018）
+  # GET /stocks/new(?name=…&location_name=…&box_name=…) — 追加フォーム（TICKET-011）
+  # クエリは入力済みの値にする:
+  #   name                    — アイテム詳細の「在庫を追加する」から（TICKET-018）
+  #   location_name / box_name — 完了バナーの「続けて追加」から（TICKET-014）
   def new
-    @registration = StockRegistration.new(name: params[:name].presence)
+    @registration = StockRegistration.new(prefill_params)
     load_form_options
   end
 
   # POST /stocks — 追加（TICKET-011）。品目の find-or-create と在庫の作成は StockRegistration が行う。
-  # 成功: 品目詳細へリダイレクトし、トースト（notice）で通知する（完了導線は TICKET-014 で作り込む）
+  # 成功: 品目詳細へ 303 でリダイレクトし、トースト（notice）で通知する（遷移規則は TICKET-014 の design.md）。
+  #       品目詳細には次の操作（続けて追加・一覧へ）の完了バナーを出す（flash[:stock_registered]）
   # 失敗: 422 でフォームを再表示する（エラー概要と各欄のエラー）
   def create
     @registration = StockRegistration.new(registration_params)
     if @registration.save
-      redirect_to item_path(@registration.item), notice: registration_notice(@registration)
+      redirect_to item_path(@registration.item), status: :see_other, notice: registration_notice(@registration),
+                                                 flash: { stock_registered: follow_up_flash(@registration.stock) }
     else
       load_form_options
       render :new, status: :unprocessable_entity
@@ -38,6 +42,12 @@ class StocksController < ApplicationController
   end
 
   private
+
+  # 入力済みにできるのは品名・場所名・箱名だけ（スカラー以外は permit で落ちる。空は nil）
+  PREFILL_KEYS = %i[name location_name box_name].freeze
+  def prefill_params
+    params.slice(*PREFILL_KEYS).permit(*PREFILL_KEYS).to_h.transform_values(&:presence)
+  end
 
   def registration_params
     params.require(:stock).permit(:name, :quantity, :unit, :expires_on, :location_name, :box_name)
@@ -48,6 +58,11 @@ class StocksController < ApplicationController
     notice = "#{registration.item.name}を登録しました"
     summary = registration.created_summary
     summary ? "#{notice}（#{summary}）" : notice
+  end
+
+  # 完了バナー（RegistrationFollowUp）で「続けて追加」に引き継ぐ場所名・箱名（場所は箱から補われる）
+  def follow_up_flash(stock)
+    { "location_name" => stock.location&.name, "box_name" => stock.box&.name }.compact
   end
 
   # 場所・箱の候補（名前順。箱は場所名と合わせて表示するため場所も一括で読み込む）
