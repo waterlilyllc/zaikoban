@@ -79,3 +79,22 @@
 ### Strengths
 - `path: "shopping_list"` 付きの `resources :shopping_list_items` により、利用者向け URL と RESTful な拡張性（TICKET-016 の update / 017 の create）を 1 行で両立している。
 - TICKET-016 が依存する DOM 契約（ID・購入状態・状態アイコンの差し替え位置）を明示しており、次チケットの設計コストが小さい。
+
+---
+
+## Implementation Validation（validate-impl 結果）
+
+**判定: GO**
+
+| 観点 | 結果 |
+|---|---|
+| タスク完了 | tasks.md すべて `[x]` |
+| 要件トレーサビリティ | Req 1〜7 を controller（9）/ presenter（9）/ view（13）/ トークンスキャン（7）テストで検証 |
+| テスト | `bin/rails test`: 全件 Green（件数は PR 参照） |
+| N+1 | `includes(item: :stocks)` なしでは 6 → 18 クエリに増加（Red を確認）、導入後は項目数によらず一定 |
+| 目視 | demo seed のデータでヘッドレス Chromium（390px 幅）のスクリーンショットを確認。未購入 3 件（在庫少なめ強調）・購入済み 1 件（打ち消し線・購入日時）・ボトムナビの現在ページ表示 |
+| スコープ | routes.rb は 1 行追加のみ。home / stocks の view・ナビ partial・controller は未変更 |
+
+### 設計からの差分（Warning）
+- クエリ数テストはクエリキャッシュのヒットも数える。IN 句の並び次第でキャッシュ有無が変わり、件数が揺れるため。
+- プレゼンタの単体テストでは、未保存 Item に build した stocks を `association(:stocks).loaded!` でロード済み扱いにして、コントローラの `includes` 後の状態を再現している。
