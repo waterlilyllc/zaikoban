@@ -16,23 +16,17 @@ class ItemDetailPresenter
                              :expires_on, :expiry_label, :expiry_tone)
 
   class BreakdownRow
-    DEFAULT_LOCATION_ICON = "location_on"
-    LOCATION_SEPARATOR = " / "
-
     # @param stock [Stock]
     # @param unit [String, nil] 品目の単位
     # @param today [Date]
     # @return [BreakdownRow]
     def self.from(stock, unit:, today:)
-      # 未保存の Stock では場所補完が走らないため、箱の所属場所も見る
-      location = stock.location || stock.box&.location
-      names = [location&.name, stock.box&.name].compact_blank
       days_left = ExpiryLabel.days_until(stock.expires_on, today:)
 
       new(
         stock_id: stock.id,
-        location_name: names.any? ? names.join(LOCATION_SEPARATOR) : LocationLabel::UNSET,
-        location_icon: location&.icon.presence || DEFAULT_LOCATION_ICON,
+        location_name: LocationLabel.name(stock),
+        location_icon: LocationLabel.icon(stock),
         quantity_label: QuantityLabel.call(stock.quantity, unit, fractions: true),
         expires_on: stock.expires_on,
         expiry_label: ExpiryLabel.text(days_left),
