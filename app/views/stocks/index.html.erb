@@ -13,7 +13,11 @@
   <%= render "search_bar" %>
   <%= render "category_chips" %>
   <main data-testid="stock-list" class="flex-1 px-4 py-4 flex flex-col gap-4">
-    <%= render "empty_state" %>
+    <% if @stocks.any? %>
+      <%= render partial: "stock_card", collection: @stocks, as: :stock %>
+    <% else %>
+      <%= render "empty_state" %>
+    <% end %>
   </main>
   <%= render "fab" %>
   <%= render "bottom_nav" %>

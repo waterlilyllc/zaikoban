@@ -24,6 +24,38 @@ class StocksViewTest < ActionView::TestCase
     assert_equal "備蓄一覧 - 在庫番", view.content_for(:title)
   end
 
+  test "index renders one card per stock and hides the empty state" do
+    @stocks = [build_stock, build_stock(name: "トイレットペーパー", location_name: "納戸")]
+    render template: "stocks/index"
+
+    assert_select "main[data-testid=stock-list] article[data-testid=stock-card]", 2
+    assert_select "main[data-testid=stock-list] h2", text: "牛乳"
+    assert_select "main[data-testid=stock-list] h2", text: "トイレットペーパー"
+    assert_select "[data-testid=stock-list-empty]", 0
+  end
+
+  [[], [:one_stock]].each do |fixture|
+    test "every button has an explicit type and every icon is hidden from AT (#{fixture.size} stocks)" do
+      @stocks = fixture.map { build_stock }
+      render template: "stocks/index"
+
+      buttons = css_select("button")
+      assert buttons.any?
+      buttons.each { |b| assert_includes %w[button submit reset], b["type"], "button without type: #{b}" }
+
+      icons = css_select(".material-symbols-outlined")
+      assert icons.any?
+      icons.each { |i| assert_equal "true", i["aria-hidden"], "icon not hidden: #{i.text}" }
+    end
+  end
+
+  test "index renders the empty state when there are no stocks" do
+    @stocks = []
+    render template: "stocks/index"
+    assert_select "[data-testid=stock-list-empty]", 1
+    assert_select "[data-testid=stock-card]", 0
+  end
+
   test "stock card renders the FIX card structure" do
     render partial: "stocks/stock_card", locals: { stock: build_stock }
 
