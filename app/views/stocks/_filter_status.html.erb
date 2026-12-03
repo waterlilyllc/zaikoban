@@ -1,0 +1,18 @@
+<%#
+  絞り込み中の状態（条件名・件数）と解除リンク（TICKET-019）。解除は検索語 q を保ったまま filter だけを外す。
+
+  locals:
+    label - String       絞り込み条件名（StockFilter#label）
+    query - String, nil  現在の検索語
+    count - Integer      件数
+%>
+<div data-testid="stock-filter-status" role="status" class="px-4 pt-1 flex items-center gap-2">
+  <span class="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold">
+    <%= icon "filter_alt", class: "text-[18px]" %>
+    <span>絞り込み: <%= label %></span>
+    <%= link_to stocks_path(q: query), data: { testid: "stock-filter-clear" }, aria: { label: "絞り込みを解除" }, class: token_list("p-1 rounded-full hover:bg-surface-variant transition-colors", focus_ring_class) do %>
+      <%= icon "close", class: "text-[18px]" %>
+    <% end %>
+  </span>
+  <span class="text-sm font-medium text-on-surface-variant"><%= count %>件</span>
+</div>

@@ -3,16 +3,21 @@
 
   locals:
     query     - String, nil  現在の検索語（正規化済み）。あれば入力値に保持し、クリアリンクを出す
+    filter    - String, nil  有効な絞り込みキー（StockFilter#key）。あれば hidden で保持し、検索しても外れないようにする
     autofocus - Boolean      true なら検索欄に autofocus（/stocks?focus=search）
 %>
+<% filter = local_assigns[:filter] %>
 <%= form_with url: stocks_path, method: :get, local: true, html: { role: "search" }, data: { testid: "stock-list-search" }, class: "px-4 pt-4 pb-2" do %>
   <div class="bg-surface-container-lowest rounded-xl flex items-center px-4 py-3 shadow-[0_4px_16px_-4px_rgba(47,52,48,0.03)]">
     <%= icon "search", class: "text-on-surface-variant mr-3" %>
     <label for="stock-search-q" class="sr-only">備蓄を検索</label>
     <%= text_field_tag :q, query, id: "stock-search-q", placeholder: "何を探しますか？", enterkeyhint: "search", autocomplete: "off", autofocus:,
           class: "bg-transparent border-none p-0 w-full text-on-surface focus:ring-0 focus:outline-none placeholder:text-on-surface-variant font-medium text-sm" %>
+    <% if filter %>
+      <%= hidden_field_tag :filter, filter, id: nil %>
+    <% end %>
     <% if query %>
-      <%= link_to stocks_path, data: { testid: "stock-search-clear" }, aria: { label: "検索条件をクリア" }, class: token_list("ml-2 -mr-1 p-1 rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors", focus_ring_class) do %>
+      <%= link_to stocks_path(filter:), data: { testid: "stock-search-clear" }, aria: { label: "検索条件をクリア" }, class: token_list("ml-2 -mr-1 p-1 rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors", focus_ring_class) do %>
         <%= icon "close", class: "text-[20px]" %>
       <% end %>
     <% end %>
