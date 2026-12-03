@@ -1,7 +1,7 @@
 class ShoppingListItem < ApplicationRecord
   belongs_to :item, optional: true
 
-  normalizes :name, with: ->(name) { name.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }
+  include NormalizesName
 
   before_validation :fill_name_from_item
 

@@ -12,7 +12,7 @@ class Item < ApplicationRecord
 
   enum :category, CATEGORY_LABELS.keys.index_with(&:to_s), default: :other, validate: true
 
-  normalizes :name, with: ->(name) { name.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "") }
+  include NormalizesName
 
   validates :name, presence: true, uniqueness: true
   validates :low_stock_threshold, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
