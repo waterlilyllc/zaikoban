@@ -61,6 +61,57 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     assert_select "main[data-testid=stock-list]"
   end
 
+  test "header shows the 備蓄 heading and a back link to home" do
+    get stocks_path
+    assert_select "header[data-testid=stock-list-header]" do
+      assert_select "h1", "備蓄"
+      assert_select "a[href=?][aria-label=?]", root_path, "戻る" do
+        assert_select "span.material-symbols-outlined", "arrow_back"
+      end
+    end
+    assert_select "header[data-testid=stock-list-header][class*=?]", "sticky"
+  end
+
+  test "search bar is a search landmark with a labelled text input and no form" do
+    get stocks_path
+    assert_select "[data-testid=stock-list-search][role=search]" do
+      assert_select "span.material-symbols-outlined", "search"
+      assert_select "input[type=text][name=q][placeholder=?][aria-label=?]", "何を探しますか？", "備蓄を検索"
+    end
+    assert_select "[data-testid=stock-list-search] form", 0
+  end
+
+  test "category chips render five buttons in FIX order with すべて pressed" do
+    get stocks_path
+    assert_select "[data-testid=stock-list-categories][class*=?]", "hide-scrollbar"
+    chips = css_select("[data-testid=stock-list-categories] button")
+    assert_equal %w[すべて 食品 日用品 飲料 防災], chips.map { |c| c.text.strip }
+    assert chips.all? { |c| c["type"] == "button" }, "every chip must be type=button"
+    assert_equal %w[true false false false false], chips.map { |c| c["aria-pressed"] }
+    assert_includes chips.first["class"].split, "bg-primary-container"
+    chips.drop(1).each { |c| assert_includes c["class"].split, "bg-surface-container-high" }
+  end
+
+  test "FAB is a labelled add button" do
+    get stocks_path
+    assert_select "button[type=button][data-testid=stock-list-fab][aria-label=?]", "備蓄を追加" do
+      assert_select "span.material-symbols-outlined", "add"
+    end
+  end
+
+  test "bottom nav has four items with 備蓄一覧 as the current page" do
+    get stocks_path
+    items = css_select("nav[data-testid=stock-list-bottom-nav] a")
+    assert_equal %w[ホーム 備蓄一覧 履歴 設定], items.map { |a| a.css("span").last.text.strip }
+    assert_equal %w[home inventory_2 history settings],
+      items.map { |a| a.at_css("span.material-symbols-outlined").text.strip }
+    assert_select "nav[data-testid=stock-list-bottom-nav][aria-label=?]", "メインナビゲーション" do
+      assert_select "a[href=?]", root_path, text: /ホーム/
+      assert_select "a[href=?][aria-current=page]", stocks_path, text: /備蓄一覧/
+      assert_select "a[aria-current]", 1
+    end
+  end
+
   test "layout is shared and unchanged by this screen" do
     get stocks_path
     assert_select "html[lang=ja]"
