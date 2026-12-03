@@ -1,0 +1,8 @@
+<%# スロット構成は home のボトムナビ（ホーム / 備蓄 / 買い物 / 設定）、スタイルは stocks のボトムナビに準拠。
+    設定は遷移先未定のため href を持たないプレースホルダ。画面間のナビ共通化は TICKET-004 / 023 で行う %>
+<nav data-testid="shopping-list-bottom-nav" aria-label="メインナビゲーション" class="bg-surface-container-lowest border-t border-surface-container fixed bottom-0 inset-x-0 max-w-md mx-auto z-50 flex justify-around items-center px-4 pt-2 pb-6 rounded-t-2xl font-label text-[10px] font-medium">
+  <a class="<%= focus_ring_class %> flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary transition-colors" href="<%= root_path %>"><%= icon "home", class: "mb-1" %><span>ホーム</span></a>
+  <a class="<%= focus_ring_class %> flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary transition-colors" href="<%= stocks_path %>"><%= icon "inventory_2", class: "mb-1" %><span>備蓄</span></a>
+  <a class="<%= focus_ring_class %> flex flex-col items-center justify-center bg-primary-container text-on-primary rounded-2xl px-4 py-1.5" href="<%= shopping_list_items_path %>" aria-current="page"><%= icon "shopping_cart", filled: true, class: "mb-1" %><span>買い物</span></a>
+  <a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5"><%= icon "settings", class: "mb-1" %><span>設定</span></a>
+</nav>

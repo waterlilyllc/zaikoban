@@ -1,0 +1,26 @@
+<%#
+  買い物リストのセクション（未購入 / 購入済み）
+
+  locals:
+    key           - "unpurchased" / "purchased"（data-testid・見出し id に使う）
+    title         - 見出し
+    entries       - ShoppingListItemPresenter の配列（_item のインターフェース）
+    count_label   - 見出し横の件数表示（nil なら非表示）
+    empty_message - entries が空のときのメッセージ
+%>
+<% heading_id = "shopping-list-#{key}-heading" %>
+<section data-testid="shopping-list-section-<%= key %>" aria-labelledby="<%= heading_id %>" class="flex flex-col gap-3">
+  <h2 id="<%= heading_id %>" class="flex items-baseline gap-2 px-1 font-headline text-base font-bold text-on-surface">
+    <%= title %>
+    <% if count_label %>
+      <span class="text-xs font-medium text-on-surface-variant"><%= count_label %></span>
+    <% end %>
+  </h2>
+  <% if entries.any? %>
+    <ul class="bg-surface-container-lowest rounded-2xl divide-y divide-surface-container">
+      <%= render partial: "item", collection: entries, as: :entry %>
+    </ul>
+  <% else %>
+    <p data-testid="shopping-list-<%= key %>-empty" class="bg-surface-container-lowest rounded-2xl px-4 py-6 text-center text-sm font-medium text-on-surface-variant"><%= empty_message %></p>
+  <% end %>
+</section>

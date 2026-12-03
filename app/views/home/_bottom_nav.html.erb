@@ -10,9 +10,11 @@
         <span>備蓄</span>
       <% end %>
     </li>
-    <li class="flex flex-col items-center py-2">
-      <%= icon "shopping_cart" %>
-      <span>買い物</span>
+    <li>
+      <%= link_to shopping_list_items_path, class: token_list("flex flex-col items-center py-2", focus_ring_class) do %>
+        <%= icon "shopping_cart" %>
+        <span>買い物</span>
+      <% end %>
     </li>
     <li class="flex flex-col items-center py-2">
       <%= icon "person" %>
