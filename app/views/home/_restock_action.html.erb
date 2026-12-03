@@ -3,9 +3,10 @@
   locals: item - HomeDashboard::RestockItem（id が保存済みの Item を指すときだけ描画される）
   未追加なら POST /shopping_list の button_to（JS なし）、追加済みなら買い物リストへのリンク。
   同じ画面に複数並ぶため、アクセシブルな名前に品名を sr-only で前置する。
+  右下の FAB（home/_fab）と重ならないよう左寄せにする。
 %>
 <% control_class = token_list("inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-sm font-bold", focus_ring_class) %>
-<div class="mt-2 flex justify-end">
+<div class="mt-2 flex justify-start">
   <% if item.in_shopping_list? %>
     <%= link_to shopping_list_items_path, data: { testid: "restock-in-shopping-list" },
           class: token_list(control_class, "border border-outline-variant bg-surface-container-lowest text-primary") do %>
