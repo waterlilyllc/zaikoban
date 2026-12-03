@@ -25,12 +25,12 @@ class StocksController < ApplicationController
   end
 
   # POST /stocks — 追加（TICKET-011）。品目の find-or-create と在庫の作成は StockRegistration が行う。
-  # 成功: 品目詳細へリダイレクトし、トースト（notice）で通知する（完了導線は TICKET-014 で作り込む）
+  # 成功: 品目詳細へ 303 でリダイレクトし、トースト（notice）で通知する（遷移規則は TICKET-014 の design.md）
   # 失敗: 422 でフォームを再表示する（エラー概要と各欄のエラー）
   def create
     @registration = StockRegistration.new(registration_params)
     if @registration.save
-      redirect_to item_path(@registration.item), notice: registration_notice(@registration)
+      redirect_to item_path(@registration.item), status: :see_other, notice: registration_notice(@registration)
     else
       load_form_options
       render :new, status: :unprocessable_entity

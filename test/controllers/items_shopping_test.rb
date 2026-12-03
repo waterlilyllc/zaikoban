@@ -2,8 +2,6 @@ require "test_helper"
 
 # TICKET-017: アイテム詳細からの「買い物に追加」と追加済みの状態
 class ItemsShoppingTest < ActionDispatch::IntegrationTest
-  fixtures :all
-
   FOCUS_RING = "focus-visible:outline-primary".freeze
 
   def count_queries(&)
