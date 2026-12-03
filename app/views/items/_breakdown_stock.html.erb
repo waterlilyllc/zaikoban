@@ -1,0 +1,14 @@
+<%#
+  内訳の在庫 1 件（TICKET-009）。場所・箱のまとまりの ul の子として描画する。
+  locals:
+    stock - ItemBreakdown::StockEntry（#quantity_label / #expiry_badge（StockStatus::Badge, nil））
+  TICKET-010 で在庫ごとの操作を足すときは、この li に追加する。
+%>
+<li data-testid="item-breakdown-stock" class="flex items-center gap-3 rounded-lg px-1 py-1">
+  <span class="flex-1 text-sm font-medium text-on-surface"><%= stock.quantity_label %></span>
+  <% if stock.expiry_badge %>
+    <%= render "shared/status_badge", badge: stock.expiry_badge, testid: "item-breakdown-expiry" %>
+  <% else %>
+    <span data-testid="item-breakdown-no-expiry" class="text-xs text-on-surface-variant">期限なし</span>
+  <% end %>
+</li>

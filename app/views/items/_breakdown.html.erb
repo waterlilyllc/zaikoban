@@ -1,12 +1,11 @@
 <%#
-  内訳リストの枠（TICKET-008）。まとめ表示は TICKET-009 で拡張する。
+  内訳リストの枠（TICKET-008）。空状態と ul を描き、各行は row_partial に任せる。
   locals:
     rows        - 行の配列。各行は row_partial が使うメソッドに応答すること
-                  （既定の行は ItemDetailPresenter::BreakdownRow の
-                   location_name / location_icon / quantity_label / expiry_badge）
-    row_partial - 1 行を描く partial（locals: row）。既定 "items/breakdown_row"
+    row_partial - 1 行（li）を描く partial（locals: row）。既定 "items/breakdown_location"
+                  （行は ItemBreakdown::LocationGroup。場所 → 箱 → 在庫のまとめは TICKET-009）
 %>
-<% row_partial = local_assigns.fetch(:row_partial, "items/breakdown_row") %>
+<% row_partial = local_assigns.fetch(:row_partial, "items/breakdown_location") %>
 <section data-testid="item-breakdown" aria-labelledby="item-breakdown-heading" class="flex flex-col gap-3">
   <h2 id="item-breakdown-heading" class="font-headline text-lg font-bold text-on-surface">内訳</h2>
   <% if rows.empty? %>

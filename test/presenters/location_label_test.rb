@@ -38,4 +38,11 @@ class LocationLabelTest < ActiveSupport::TestCase
     assert_equal "location_on", LocationLabel.icon(stock(location: Location.new(name: "押し入れ")))
     assert_equal "location_on", LocationLabel.icon(stock)
   end
+
+  test "location_of is public and falls back to the box location (TICKET-009)" do
+    pantry = Location.new(name: "パントリー")
+
+    assert_same pantry, LocationLabel.location_of(stock(box: Box.new(name: "b", location: pantry)))
+    assert_nil LocationLabel.location_of(stock)
+  end
 end

@@ -1,0 +1,18 @@
+<%#
+  内訳の箱のまとまり（TICKET-009）。場所のまとまり（_breakdown_location）の中に描画する。
+  locals:
+    box - ItemBreakdown::BoxGroup（#key / #name / #subtotal_label / #stocks）
+%>
+<% heading_id = "item-breakdown-box-#{box.key}-heading" %>
+<section data-testid="item-breakdown-box" data-box-key="<%= box.key %>" aria-labelledby="<%= heading_id %>" class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
+  <div class="flex items-center gap-2">
+    <h4 id="<%= heading_id %>" class="flex min-w-0 flex-1 items-center gap-1 text-sm font-bold text-on-surface">
+      <%= icon "inventory_2", class: "text-base text-on-surface-variant" %>
+      <span class="truncate"><%= box.name %></span>
+    </h4>
+    <p data-testid="item-breakdown-subtotal" class="text-xs text-on-surface-variant">小計 <span class="text-sm font-bold text-on-surface"><%= box.subtotal_label %></span></p>
+  </div>
+  <ul class="flex flex-col gap-2">
+    <%= render partial: "items/breakdown_stock", collection: box.stocks, as: :stock %>
+  </ul>
+</section>
