@@ -147,4 +147,58 @@ class EmptyStatesTest < ActionDispatch::IntegrationTest
 
     assert_select "input#stock_name:not([value])"
   end
+
+  # --- ホーム ---
+
+  test "home on an empty database shows the first-run guide and per-section messages" do
+    empty_database!
+
+    get root_path
+
+    assert_response :success
+    guide = css_select("[data-testid=home-root] [data-testid=home-first-run]").sole
+    assert_select guide, "[data-testid=empty-state-title]", "最初の備蓄を登録しましょう"
+    assert_select guide, "[data-testid=empty-state-description]", text: /期限が近いもの/
+    assert_action guide, "/stocks/new", "備蓄を追加する"
+    {
+      "home-expiring" => "期限が近いものはありません",
+      "home-restock" => "補充が必要なものはありません",
+      "home-unstored" => "しまい待ちはありません"
+    }.each do |testid, message|
+      assert_select "section[data-testid=?]", testid do
+        assert_select "h2", 1
+        assert_select "a", text: "すべて見る"
+        assert_select "[data-testid=section-empty] [data-testid=empty-state-title]", message
+        assert_select "[data-testid=section-empty] .material-symbols-outlined[aria-hidden=true]", 1
+      end
+    end
+  end
+
+  test "home is not first-run once something is in stock, even if every section is empty" do
+    empty_database!
+    location = Location.create!(name: "棚")
+    Stock.create!(item: Item.create!(name: "米"), location:, quantity: 5, expires_on: Date.current + 365)
+
+    get root_path
+
+    assert_select "[data-testid=home-first-run]", 0
+    assert_select "[data-testid=section-empty]", 3
+  end
+
+  test "home with fixtures shows no first-run guide" do
+    get root_path
+
+    assert_select "[data-testid=home-first-run]", 0
+  end
+
+  # --- 空の DB で全画面が表示できる ---
+
+  test "every top-level screen responds 200 on an empty database" do
+    empty_database!
+
+    [root_path, stocks_path, stocks_path(q: "x"), stocks_path(filter: "expiring"), shopping_list_items_path, new_stock_path].each do |path|
+      get path
+      assert_response :success, path
+    end
+  end
 end

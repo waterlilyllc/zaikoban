@@ -35,3 +35,10 @@
 - **指摘 1（対応済み）**: 空状態のタイトルを見出し（h3 など）にすると、呼び出し側の階層と衝突する。そのため `<p>` にし、見出しは各画面の構造に任せる。
 - **指摘 2（対応済み）**: 既存の testid を共通部品の local として受け取り、既存テストとの契約を保つ。
 - **指摘 3（許容）**: ホームの初回判定は view の条件式で行う。presenter に `empty?` を足すのが本来の形だが、B さんの #54 と衝突するため見送る。マージ後に presenter へ移すことを提案する。
+
+## 実装検証（validate-impl）
+- **判定: GO**（全体 785 runs / 2754 assertions、0 failures）
+- 要件 1: `test/views/empty_state_test.rb`（7 件）と shared のトークンスキャンで確認。
+- 要件 2〜6: `test/controllers/empty_states_test.rb`（16 件）で確認。空の DB は、必要なテストの中で `empty_database!` を呼んで作る。
+- ホームの文言を「<セクション名>はありません」に変えた。そのため、#54 の既存テスト（`home_display_test` / `home_real_data_test`）の期待値を `/はありません/` に更新した。
+- 残課題: ホームの初回判定は view の条件式にある。`HomeDashboard#first_run?` などへの移動を提案する。
