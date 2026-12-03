@@ -1,0 +1,16 @@
+<%#
+  内訳の 1 行（TICKET-008）。_breakdown の中（ul の子）で描画する。
+  locals:
+    row - #location_name / #location_icon / #quantity_label /
+          #expiry_label（String, nil）/ #expiry_tone（Symbol, nil）
+%>
+<li data-testid="item-breakdown-row" class="flex items-center gap-3 rounded-2xl bg-surface-container-lowest p-4">
+  <%= icon row.location_icon, class: "text-xl text-on-surface-variant" %>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <span class="truncate text-sm font-medium text-on-surface"><%= row.location_name %></span>
+    <span class="text-xs text-on-surface-variant"><%= row.quantity_label %></span>
+  </div>
+  <% if row.expiry_label %>
+    <span data-tone="<%= row.expiry_tone %>" class="rounded-md px-2.5 py-1 text-xs font-bold <%= expiry_badge_tone_classes(row.expiry_tone) %>"><%= row.expiry_label %></span>
+  <% end %>
+</li>

@@ -1,0 +1,30 @@
+<%#
+  詳細画面のヘッダー（TICKET-008）。
+  locals:
+    detail - #name / #category_label / #total_quantity_label / #expiry_label /
+             #expiry_tone（Symbol, nil）/ #low_stock?
+  状態（期限・要補充）は色だけでなくテキストでも示す。
+%>
+<section data-testid="item-detail-header" class="flex flex-col gap-4 rounded-2xl bg-surface-container-lowest p-4">
+  <div class="flex flex-col gap-1">
+    <span data-testid="item-detail-category" class="self-start rounded-full bg-surface-container-high px-3 py-1 text-xs font-bold text-on-surface-variant"><%= detail.category_label %></span>
+    <h1 class="font-headline text-2xl font-bold text-on-surface break-words"><%= detail.name %></h1>
+  </div>
+  <dl class="grid grid-cols-2 gap-3">
+    <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-3">
+      <dt class="text-xs text-on-surface-variant">合計</dt>
+      <dd data-testid="item-detail-total" class="font-headline text-xl font-bold text-on-surface"><%= detail.total_quantity_label %></dd>
+    </div>
+    <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-3">
+      <dt class="text-xs text-on-surface-variant">最も近い期限</dt>
+      <dd>
+        <span data-testid="item-detail-expiry" data-tone="<%= detail.expiry_tone %>" class="inline-block rounded-md px-2.5 py-1 text-sm font-bold <%= expiry_badge_tone_classes(detail.expiry_tone) %>"><%= detail.expiry_label %></span>
+      </dd>
+    </div>
+  </dl>
+  <% if detail.low_stock? %>
+    <p data-testid="item-detail-low-stock" class="flex items-center gap-1 self-start rounded-md bg-error-container px-2.5 py-1 text-sm font-bold text-on-error-container">
+      <%= icon "warning", class: "text-base" %>要補充
+    </p>
+  <% end %>
+</section>

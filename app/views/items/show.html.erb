@@ -1,0 +1,18 @@
+<%#
+  アイテム詳細（TICKET-008）。
+  @detail: ItemDetailPresenter（app/presenters/item_detail_presenter.rb）
+%>
+<% content_for :title, "#{@detail.name} - 在庫番" %>
+<div data-testid="item-detail" class="max-w-md mx-auto min-h-screen bg-surface text-on-surface font-body pb-28">
+  <header class="sticky top-0 z-40 flex items-center gap-2 bg-surface-container-low px-4 py-3">
+    <%= link_to stocks_path, aria: { label: "備蓄一覧へ戻る" }, class: token_list("inline-flex items-center justify-center rounded-full p-2 -ml-2 text-primary", focus_ring_class) do %>
+      <%= icon "arrow_back" %>
+    <% end %>
+    <span class="font-headline text-lg font-bold text-primary">備蓄</span>
+  </header>
+  <main class="flex flex-col gap-4 px-4 py-4">
+    <%= render "items/header", detail: @detail %>
+    <%= render "items/breakdown", rows: @detail.breakdown_rows %>
+    <%= render "items/actions", item_id: @detail.id %>
+  </main>
+</div>

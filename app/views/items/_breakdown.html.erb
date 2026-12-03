@@ -1,0 +1,21 @@
+<%#
+  内訳リストの枠（TICKET-008）。まとめ表示は TICKET-009 で拡張する。
+  locals:
+    rows        - 行の配列。各行は row_partial が使うメソッドに応答すること
+                  （既定の行は ItemDetailPresenter::BreakdownRow の
+                   location_name / location_icon / quantity_label / expiry_label / expiry_tone）
+    row_partial - 1 行を描く partial（locals: row）。既定 "items/breakdown_row"
+%>
+<% row_partial = local_assigns.fetch(:row_partial, "items/breakdown_row") %>
+<section data-testid="item-breakdown" aria-labelledby="item-breakdown-heading" class="flex flex-col gap-3">
+  <h2 id="item-breakdown-heading" class="font-headline text-lg font-bold text-on-surface">内訳</h2>
+  <% if rows.empty? %>
+    <p data-testid="item-breakdown-empty" class="rounded-2xl bg-surface-container-lowest p-4 text-sm text-on-surface-variant">在庫はありません</p>
+  <% else %>
+    <ul class="flex flex-col gap-2">
+      <% rows.each do |row| %>
+        <%= render row_partial, row: %>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

@@ -1,9 +1,9 @@
 require "test_helper"
 
-# TICKET-004: 詳細（TICKET-008）・追加フォーム（TICKET-011）が実装されるまでのプレースホルダ
+# TICKET-004: 追加フォーム（TICKET-011）が実装されるまでのプレースホルダ
+# （詳細のプレースホルダは TICKET-008 で /items/:id に置き換えて廃止）
 class StocksPlaceholderTest < ActionDispatch::IntegrationTest
   {
-    "show" => { path: "/stocks/1", title: "備蓄詳細 - 在庫番", heading: "備蓄詳細", testid: "stock-detail-placeholder" },
     "new" => { path: "/stocks/new", title: "備蓄を追加 - 在庫番", heading: "備蓄を追加", testid: "stock-new-placeholder" }
   }.each do |action, spec|
     test "GET #{spec[:path]} renders the #{action} placeholder" do
@@ -36,12 +36,5 @@ class StocksPlaceholderTest < ActionDispatch::IntegrationTest
     links = css_select("[data-testid=stock-new-placeholder] a")
     assert_equal 2, links.size
     links.each { |a| assert_includes a["class"].split, "focus-visible:outline-primary" }
-  end
-
-  test "detail placeholder accepts any id and does not echo it" do
-    get "/stocks/%3Cscript%3E"
-
-    assert_response :success
-    assert_not_includes response.body, "<script>"
   end
 end
