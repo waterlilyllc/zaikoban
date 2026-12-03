@@ -1,0 +1,12 @@
+<%# カテゴリのマスタ化・選択状態の受け渡し・絞り込みは TICKET-007。現状は FIX どおり「すべて」選択の静的表示 %>
+<% categories = %w[すべて 食品 日用品 飲料 防災] %>
+<% selected = categories.first %>
+<div data-testid="stock-list-categories" class="flex overflow-x-auto hide-scrollbar px-4 py-2 gap-2 snap-x">
+  <% categories.each do |category| %>
+    <% if category == selected %>
+      <button type="button" aria-pressed="true" class="bg-primary-container text-on-primary-container px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap snap-start flex-shrink-0"><%= category %></button>
+    <% else %>
+      <button type="button" aria-pressed="false" class="bg-surface-container-high text-on-surface-variant px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap snap-start flex-shrink-0 hover:bg-surface-variant transition-colors"><%= category %></button>
+    <% end %>
+  <% end %>
+</div>
