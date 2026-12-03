@@ -48,3 +48,15 @@
 - **指摘 2（対応済み）**: 通知の文言はコントローラに書かず、`StockAdjustmentMessage` に置いて単体テストする。
 - **指摘 3（許容）**: 要補充の判定で追加のクエリが出るが、1 操作あたり 1 本である。
 - **強み**: 規則が `StockAdjustment` に集約され、UI（行 / カード）はパスを持つボタンだけになる。#51 と同じ単数リソースの流儀である。
+
+## Implementation Validation（validate-impl）
+- **判定: GO**
+- タスク: 7 / 7 完了
+- テスト: 全体 754 runs / 2594 assertions / 0 failures / 0 errors。各コミットの時点で全体テストが緑であることを確認した。
+- 要件の追跡:
+  - Req 1–2: `StockAdjustment` / `StockAdjustmentMessage` と、その単体テスト（20 件）
+  - Req 3: `Stocks::ConsumptionsController` / `ReplenishmentsController`（`StockAdjusting`）と adjustments_test（404、CSRF、外部の Referer、303）
+  - Req 4: items/_breakdown_stock、items/_actions、items_controller_test / items_shopping_test
+  - Req 5: stocks/_stock_card、`StockCardPresenter#use_path`、stocks_view_test、adjustments_test
+  - Req 6.3: ルートの差分は stocks の行のブロック内だけ。view の変更は、在庫行、カードの「使った」、詳細の操作領域だけ
+- 設計との差分: なし

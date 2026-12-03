@@ -39,6 +39,7 @@ Docker ベースのコンテナ化されたモノリシック Rails アプリケ
 - 未実装の画面へ導線を先に張るときは、最小のプレースホルダ（例: `stocks/_placeholder.html.erb`）を置いて 404 にしない。一覧への検索・絞り込みの意図はクエリパラメータ（`focus=search`、`filter=expiring|restock|unstored`）で渡す（契約は `.kiro/specs/home-navigation/design.md`）
 - 詳細画面は品目（Item）単位で `/items/:id`（`ItemsController#show`、存在しない id は 404）。詳細へのリンクは、遷移先の品目が DB に実在するときだけ張る。デモや未保存のデータは一覧（`/stocks`）や `#` に遷移させる（`ItemsHelper#item_or_stocks_path`、`StockCardPresenter#url`）
 - 動作が未実装のボタンは `type="button"` と `aria-disabled="true"` にし（`disabled` にはしない）、準備中であることをテキストで示す。後続チケットが動作を結び付けるためのフックは `data-` 属性で持たせる（例: 詳細画面の `data-item-action` / `data-item-id`。契約は `.kiro/specs/item-detail/design.md`）
+- 状態を変える操作は、JS なしの `button_to`（POST・CSRF トークン付き）で行う。ルートは操作を名詞にした単数リソース（例: `resource :consumption` / `:replenishment` / `:purchase`）にし、操作元（同一ホストの Referer）へ `redirect_back_or_to ..., status: :see_other` で戻って、結果をトーストで伝える。数量の増減は行ロック（`with_lock`）の中で再読み込みして計算する（例: `StockAdjustment`）
 - DB を読む画面は `includes` で関連を事前読み込みし、在庫の件数に依存しないクエリ数をテストで保証する（`sql.active_record` を購読して数える）
 - モバイル優先で設計し、PC はブレークポイントで調整
 
