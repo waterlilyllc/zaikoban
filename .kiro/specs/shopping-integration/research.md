@@ -63,3 +63,23 @@
 ### 良い点
 - 「未購入があるか」の判定を `ShoppingListItem.unpurchased_item_ids` 1 か所にまとめ、詳細画面と将来のホーム実データで同じルールと同じクエリ形を使う。
 - モデルの検証と DB の一意制約の両方を「すでにある」として扱うため、二重送信や競合でも冪等になる。
+
+---
+
+## Implementation Validation（validate-impl 結果）
+
+**判定: GO**
+
+| 観点 | 結果 |
+|---|---|
+| タスク完了 | tasks.md の 13 項目すべて `[x]` |
+| 要件トレーサビリティ | Req 1〜6 の全受け入れ基準を、次のテストで検証した: model（2）、追加エンドポイント（13）、アイテム詳細（7 + 既存 1 件の更新）、presenter（2）、ホーム（5）、値オブジェクト（3）、トークンスキャン（home / items） |
+| テスト | `bin/rails test`（`zaikoban_test_b`、最新の master に rebase した後）: 694 runs, 2403 assertions, 0 failures, 0 errors |
+| 設計との整合 | `ShoppingListItemsController#create`、`ShoppingListItem.unpurchased_item_ids`、`ItemDetailPresenter#in_shopping_list?`、`RestockItem#in_shopping_list`、`home/_section` の `item_actions`、`home/_restock_action` が設計どおり |
+| 目視 | demo seed のデータで、ヘッドレス Chromium（幅 390px）で詳細の「買い物に追加」/「買い物リストに追加済み」と、ホームの補充カード（未追加・追加済み・デモ品）を確認した。実寸は詳細 114×72 / 114×94、ホーム 144×44 / 118×44（いずれも高さ 44px 以上） |
+| スコープ | routes.rb は `only:` の 1 か所だけ。アイテム詳細は `_actions` と presenter のフィールド追加に加え、`show.html.erb` の render 1 行、`ItemsController#show` の 1 行。ホームは補充カードと `_section` の任意の local。`HomeDashboard` 本体と `DemoSource` は未変更 |
+
+### 設計からの差分（Warning）
+- ホームの操作は、右下の FAB と重ならないよう左寄せにした（設計では右寄せ）。
+- rebase の際、TICKET-009 の `items/show.html.erb`（内訳の render 行）とコンフリクトしたため、内訳は master の行、アクションは本チケットの行で解消した。
+- 既存の TICKET-008 テスト「3 つとも非活性」は、「使う / 補充は非活性、買い物は存在する」に置き換えた。買い物側の詳細は `items_shopping_test.rb` で検証している。
