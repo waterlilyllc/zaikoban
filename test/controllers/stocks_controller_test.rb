@@ -109,6 +109,8 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", root_path, text: /ホーム/
       assert_select "a[href=?][aria-current=page]", stocks_path, text: /備蓄一覧/
       assert_select "a[aria-current]", 1
+      assert_select "a[aria-current=page] span.icon-filled", "inventory_2"
+      assert_select "span.icon-filled", 1
     end
   end
 
@@ -121,7 +123,17 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=stock-card]", 0
   end
 
-  test "layout is shared and unchanged by this screen" do
+  test "GET /stocks sets the page title to 備蓄一覧 - 在庫番" do
+    get stocks_path
+    assert_select "title", "備蓄一覧 - 在庫番"
+  end
+
+  test "GET / keeps the default home title" do
+    get root_path
+    assert_select "title", "在庫番 - ホーム"
+  end
+
+  test "GET /stocks uses the shared application layout" do
     get stocks_path
     assert_select "html[lang=ja]"
     assert_select "script[src*=?]", "cdn.tailwindcss.com"

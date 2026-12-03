@@ -17,21 +17,21 @@
   <a data-testid="stock-card-link" class="absolute inset-0 z-0 rounded-2xl" href="<%= url %>" aria-label="<%= stock.name %>の詳細"></a>
   <div class="flex items-start gap-4">
     <% if stock.image_url.present? %>
-      <img alt="" class="w-[56px] h-[56px] rounded-xl object-cover bg-surface-container flex-shrink-0 relative z-0" src="<%= stock.image_url %>"/>
+      <img alt="" class="w-14 h-14 rounded-xl object-cover bg-surface-container flex-shrink-0 relative z-0" src="<%= stock.image_url %>"/>
     <% else %>
-      <div data-testid="stock-card-image-placeholder" aria-hidden="true" class="w-[56px] h-[56px] rounded-xl object-cover bg-surface-container flex-shrink-0 relative z-0"></div>
+      <div data-testid="stock-card-image-placeholder" aria-hidden="true" class="w-14 h-14 rounded-xl object-cover bg-surface-container flex-shrink-0 relative z-0"></div>
     <% end %>
     <div class="flex flex-col flex-1 min-w-0 pointer-events-none">
       <div class="flex justify-between items-start mb-1">
         <h2 class="text-base font-bold text-on-surface truncate pr-2"><%= stock.name %></h2>
-        <span class="material-symbols-outlined text-on-surface-variant text-lg" aria-hidden="true">chevron_right</span>
+        <%= icon "chevron_right", class: "text-on-surface-variant text-lg" %>
       </div>
       <div class="flex items-center gap-1.5 text-xs text-on-surface-variant mb-2 font-medium">
-        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">kitchen</span>
+        <%= icon "kitchen", class: "text-[14px]" %>
         <span><%= stock.location_name %></span>
       </div>
       <div class="flex items-end gap-1.5">
-        <span class="font-headline font-bold text-[24px] leading-none text-primary tracking-tight"><%= stock.remaining_label %></span>
+        <span class="font-headline font-bold text-2xl leading-none text-primary tracking-tight"><%= stock.remaining_label %></span>
         <span class="text-[11px] text-on-surface-variant font-medium pb-0.5">残り</span>
         <% if stock.expiry_label.present? %>
           <div data-testid="stock-card-expiry" class="ml-auto bg-error-container text-on-error-container px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide"><%= stock.expiry_label %></div>

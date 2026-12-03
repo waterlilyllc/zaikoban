@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>在庫番 - ホーム</title>
+    <title><%= content_for?(:title) ? yield(:title) : "在庫番 - ホーム" %></title>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
