@@ -54,3 +54,15 @@
 **判定: GO**
 - 指摘: 期限の過去日を許すか → 許す（期限切れの在庫も記録できる必要があるため）。
 - 指摘: 量 0 を許すか → 許す（モデルの規則 ≥ 0 と一致させ、在庫なしの記録として使える）。
+
+## Implementation Validation（validate-impl 結果）
+**判定: GO**
+- 要件 1〜5 をテストで確認した。
+  - フォームオブジェクトの単体テスト: 検証の境界、正規化した名前での再利用、単位の扱い、ロールバック、一意制約違反時の再試行。
+  - 統合テスト: 表示、label の対応、モバイル向けの入力、select と optgroup、差し込み口、CSRF、成功時のリダイレクトとトースト、422 とエラー概要、aria-invalid / aria-describedby、Strong Parameters、400、エスケープ、クエリ数が固定であること。
+- #44（`resources :items`）の取り込み後にリベースし、成功時の遷移先を `item_path(item)` にした。
+- routes の差分は stocks の 1 行（`create` の追加）のみ。items と shopping の view には差分なし。
+- 追加で、コーディネーター指示により未使用の `StockCardPresenter#expiry_label` / `#expiry_tone` を削除した。
+- 残課題（スコープ外）
+  - 全角数字の量（例「２」）は「数字で入力してください」になる。`inputmode=decimal` で半角の入力を促している。正規化は必要になったら追加する。
+  - 箱の選択肢は場所を選んでも絞り込まない（JS なし）。不一致はサーバー側で検証する。動的な絞り込みは TICKET-013 で検討する。
