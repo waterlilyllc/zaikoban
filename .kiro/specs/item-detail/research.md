@@ -60,3 +60,17 @@
 - **指摘 2（対応済み）**: ホームの値オブジェクトの `id` を nil にすると、既存の `HomeDashboard` のテストに影響しうる。調べたところ、id を参照するのは `home_navigation_test` のカードのリンク先だけで、そこは更新対象に含めている。
 - **指摘 3（許容）**: アクションボタンは `aria-disabled` なのでフォーカスできる。押しても何も起きないことは、`type="button"`、form 外、JS なしで担保する。TICKET-010 が有効化するときに、`aria-disabled` を外す。
 - **強み**: 内訳の partial API（`rows:` + `row_partial:`）と `data-item-action` の契約により、後続チケットの変更点が局所化される。presenter のおかげで、表示値を DB なしの経路でも単体テストできる。
+
+## Implementation Validation（validate-impl）
+- **判定: GO**
+- タスク: 15 / 15 完了
+- テスト: 全体 402 runs / 1440 assertions / 0 failures / 0 errors
+- 要件の追跡（すべて実装とテストに対応している）:
+  - Req 1: `ItemsController`、ルーティング、items_controller_test
+  - Req 2–3: `ItemDetailPresenter` / `BreakdownRow`、items/_header / _breakdown / _breakdown_row
+  - Req 4: `ItemsHelper::ITEM_ACTIONS`、items/_actions
+  - Req 5: `ItemsHelper#item_or_stocks_path`、`StockCardPresenter#url`、home_navigation_test
+  - Req 6: クエリ数のテスト（request と presenter）
+  - Req 7: items_token_usage_test、フォーカス枠とエスケープのテスト
+- 設計との差分: なし
+- 補足（Req 8.4）: `StocksController` から削除したのは show アクションのみで、index には触れていない。`stocks/_placeholder` はコメントだけを更新した。
