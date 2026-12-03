@@ -7,7 +7,9 @@ class ItemsController < ApplicationController
   #
   # @item   [Item]
   # @detail [ItemDetailPresenter] app/views/items/* のインターフェース
+  # @follow_up [RegistrationFollowUp, nil] 在庫の追加直後だけ（完了バナー、TICKET-014）
   def show
+    @follow_up = RegistrationFollowUp.from_flash(flash[:stock_registered])
     @item = Item.includes(stocks: [:location, { box: :location }]).find(params[:id])
     @detail = ItemDetailPresenter.new(@item, today: Date.current,
                                              in_shopping_list: ShoppingListItem.unpurchased_item_ids([@item.id]).include?(@item.id))

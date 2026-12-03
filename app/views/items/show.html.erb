@@ -11,7 +11,8 @@
     <% end %>
     <span class="font-headline text-lg font-bold text-primary">備蓄</span>
   </header>
-  <main class="flex flex-col gap-4 px-4 py-4">
+  <main id="item-detail-main" tabindex="-1" class="flex flex-col gap-4 px-4 py-4 focus:outline-none">
+    <%= render "items/follow_up", follow_up: @follow_up if @follow_up %>
     <%= render "items/header", detail: @detail %>
     <%= render "items/breakdown", rows: @detail.breakdown_groups, row_partial: "items/breakdown_location",
                                   empty_action: { label: "在庫を追加する", path: new_stock_path(name: @detail.name), icon: "add" } %>
