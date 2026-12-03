@@ -53,13 +53,11 @@ class ItemsShoppingTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=item-actions] form", 0
   end
 
-  test "使う・補充は非活性（準備中）のまま" do
-    get item_path(items(:rice))
+  test "使う・補充は操作領域には無く、内訳の在庫行にある（TICKET-010）" do
+    get item_path(items(:milk))
 
-    %w[use restock].each do |key|
-      assert_select "[data-testid=item-actions] button[type=button][aria-disabled=true][data-item-action=?][aria-describedby=item-actions-note]", key
-    end
-    assert_select "#item-actions-note", "使う・補充は準備中です"
+    assert_select "[data-testid=item-actions] [data-item-action=use], [data-testid=item-actions] [data-item-action=restock]", 0
+    assert_select "[data-testid=item-breakdown-stock] [data-stock-action=use]", 2
   end
 
   test "買い物の操作は 44px 以上のタップ領域とフォーカスリングを持つ" do

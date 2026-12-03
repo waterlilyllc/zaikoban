@@ -56,7 +56,7 @@ class ItemDetailPresenter
   # 内訳のまとまり（場所 → 箱 → 在庫、TICKET-009）
   # @return [Array<ItemBreakdown::LocationGroup>]
   def breakdown_groups
-    @breakdown_groups ||= ItemBreakdown.new(item.stocks, unit: item.unit, today:).groups
+    @breakdown_groups ||= ItemBreakdown.new(item.stocks, unit: item.unit, today:, item_name: item.name).groups
   end
 
   private

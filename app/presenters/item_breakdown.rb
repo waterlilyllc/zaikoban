@@ -17,7 +17,14 @@ class ItemBreakdown
   # @!attribute quantity_label [String]
   # @!attribute expires_on [Date, nil]
   # @!attribute expiry_badge [StockStatus::Badge, nil] 期限なしは nil
-  StockEntry = Data.define(:stock_id, :quantity_label, :expires_on, :expiry_badge)
+  # @!attribute item_name [String, nil] 品名（行の操作ボタンのアクセシブルな名前用、TICKET-010）
+  # @!attribute place_name [String] "場所 / 箱" / "場所" / "場所未設定"（同上）
+  # @!attribute empty [Boolean] 数量 0（「使う」を非活性表示にする）
+  StockEntry = Data.define(:stock_id, :quantity_label, :expires_on, :expiry_badge, :item_name, :place_name, :empty) do
+    def empty?
+      empty
+    end
+  end
 
   # 箱のまとまり（items/_breakdown_box の locals `box`）
   # @!attribute key [String] 見出し id 用の一意な値
@@ -42,10 +49,12 @@ class ItemBreakdown
   # @param stocks [Enumerable<Stock>]
   # @param unit [String, nil] 品目の単位
   # @param today [Date] 期限計算の基準日
-  def initialize(stocks, unit:, today: Date.current)
+  # @param item_name [String, nil] 品名（StockEntry#item_name）
+  def initialize(stocks, unit:, today: Date.current, item_name: nil)
     @stocks = stocks.to_a
     @unit = unit
     @today = today
+    @item_name = item_name
   end
 
   # @return [Array<LocationGroup>]
@@ -61,7 +70,7 @@ class ItemBreakdown
 
   private
 
-  attr_reader :stocks, :unit, :today
+  attr_reader :stocks, :unit, :today, :item_name
 
   # 場所未設定（nil）は最後
   def location_sort_key(location)
@@ -99,7 +108,10 @@ class ItemBreakdown
       stock_id: stock.id,
       quantity_label: QuantityLabel.call(stock.quantity, unit, fractions: true),
       expires_on: stock.expires_on,
-      expiry_badge: StockStatus.expiry_badge(ExpiryLabel.days_until(stock.expires_on, today:))
+      expiry_badge: StockStatus.expiry_badge(ExpiryLabel.days_until(stock.expires_on, today:)),
+      item_name:,
+      place_name: LocationLabel.name(stock),
+      empty: !stock.quantity.to_d.positive?
     )
   end
 

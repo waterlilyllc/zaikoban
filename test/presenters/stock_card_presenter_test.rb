@@ -197,4 +197,16 @@ class StockCardPresenterStatusTest < ActiveSupport::TestCase
     presenter = StockCardPresenter.new(item.stocks.first, today: TODAY)
     assert_equal :enough, presenter.level_badge.tone
   end
+
+  # --- 使った（TICKET-010） ---
+
+  test "use_path is the consumption path for a persisted stock" do
+    stock = stocks(:milk_fridge_new)
+
+    assert_equal "/stocks/#{stock.id}/consumption", StockCardPresenter.new(stock).use_path
+  end
+
+  test "use_path is nil for an unsaved stock" do
+    assert_nil StockCardPresenter.new(Stock.new(item: Item.new(name: "未保存"), quantity: 1)).use_path
+  end
 end
