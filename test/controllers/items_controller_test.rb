@@ -53,6 +53,9 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     3.times do |i|
       Stock.create!(item:, location: locations(:pantry), box: boxes(:pantry_food_box), quantity: 1, expires_on: Date.current + 10 + i)
       Stock.create!(item:, location: locations(:closet), quantity: 1)
+      # 場所・箱が増えても同じクエリ数（TICKET-009）
+      extra_location = Location.create!(name: "追加の場所#{i}")
+      Stock.create!(item:, location: extra_location, box: Box.create!(name: "追加の箱#{i}", location: extra_location), quantity: 1)
     end
     after = count_queries { get item_path(item) }.size
 
@@ -103,11 +106,16 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=item-detail-level][data-tone=low]", text: /残りわずか/
   end
 
-  test "breakdown rows use the shared status badge" do
+  test "breakdown entries use the shared status badge or say 期限なし" do
     get item_path(items(:milk))
 
-    assert_select "[data-testid=item-breakdown-row] [data-testid=item-breakdown-expiry][data-kind=expiry]", 2
-    assert_select "[data-testid=item-breakdown-row] [data-testid=item-breakdown-expiry][data-tone=danger]", text: /残り2日/
+    assert_select "[data-testid=item-breakdown-stock] [data-testid=item-breakdown-expiry][data-kind=expiry]", 2
+    assert_select "[data-testid=item-breakdown-stock] [data-testid=item-breakdown-expiry][data-tone=danger]", text: /残り2日/
+
+    get item_path(items(:tissue))
+
+    assert_select "[data-testid=item-breakdown-stock] [data-testid=item-breakdown-expiry]", 0
+    assert_select "[data-testid=item-breakdown-stock] [data-testid=item-breakdown-no-expiry]", text: "期限なし"
   end
 
   test "headings keep h1 then h2 order" do
@@ -127,35 +135,96 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "<script>alert(1)</script>"
   end
 
-  # --- 3.2 内訳 ---
+  # --- 3.2 内訳（TICKET-009: 場所 → 箱 → 在庫） ---
 
-  test "breakdown lists one row per stock ordered by expiry" do
+  def location_sections
+    css_select("section[data-testid=item-breakdown] [data-testid=item-breakdown-location]")
+  end
+
+  test "breakdown groups stocks under a labelled location section with subtotal" do
     get item_path(items(:milk))
 
     assert_select "section[data-testid=item-breakdown]" do
       assert_select "h2", "内訳"
-      assert_select "[data-testid=item-breakdown-row]", 2 do |rows|
-        assert_includes rows[0].text, "冷蔵庫"
-        assert_includes rows[0].text, "1/4本"
-        assert_includes rows[0].text, "残り2日"
-        assert_includes rows[1].text, "1本"
-        assert_includes rows[1].text, "残り7日"
-      end
       assert_select "[data-testid=item-breakdown-empty]", 0
+    end
+    section = location_sections.sole
+    heading_id = section["aria-labelledby"]
+    assert_equal "section", section.name
+    assert_select section, "h3##{heading_id}", text: /冷蔵庫/
+    assert_select section, "h3 .material-symbols-outlined[aria-hidden=true]", "kitchen"
+    assert_select section, "[data-testid=item-breakdown-subtotal]", text: /小計\s*1 1\/4本/
+    assert_select section, "ul > li[data-testid=item-breakdown-stock]", 2 do |rows|
+      assert_includes rows[0].text, "1/4本"
+      assert_includes rows[0].text, "残り2日"
+      assert_includes rows[1].text, "1本"
+      assert_includes rows[1].text, "残り7日"
     end
   end
 
-  test "breakdown row shows location / box" do
+  test "boxes are labelled sub-sections of their location" do
     get item_path(items(:water))
 
-    assert_select "[data-testid=item-breakdown-row]", text: /押し入れ \/ 防災ボックス/
+    section = location_sections.sole
+    assert_select section, "h3", text: /押し入れ/
+    assert_select section, "section[data-testid=item-breakdown-box]", 1 do |boxes|
+      assert_select boxes.first, "h4##{boxes.first['aria-labelledby']}", text: /防災ボックス/
+      assert_select boxes.first, "[data-testid=item-breakdown-subtotal]", text: /小計\s*12本/
+      assert_select boxes.first, "ul > li[data-testid=item-breakdown-stock]", 1
+    end
+  end
+
+  test "locations are ordered by name, boxless stocks precede boxes, unset comes last" do
+    item = items(:water)
+    Stock.create!(item:, location: locations(:closet), quantity: 2)
+    Stock.create!(item:, location: locations(:pantry), box: boxes(:pantry_food_box), quantity: 1)
+    Stock.create!(item:, quantity: 4)
+
+    get item_path(item)
+
+    names = location_sections.map { |s| s.at_css("h3 > span:not(.material-symbols-outlined)").text.strip }
+    expected = [locations(:closet).name, locations(:pantry).name].sort + ["場所未設定"]
+    assert_equal expected, names
+
+    closet = location_sections.find { |s| s.at_css("h3").text.include?("押し入れ") }
+    children = closet.css("[data-testid=item-breakdown-stock], [data-testid=item-breakdown-box]").map { |n| n["data-testid"] }
+    assert_equal "item-breakdown-stock", children.first
+    assert_match(/小計\s*14本/, closet.at_css("[data-testid=item-breakdown-subtotal]").text) # 箱の中を含む場所の小計
+
+    unset = location_sections.last
+    assert_select unset, "[data-testid=item-breakdown-box]", 0
+    assert_select unset, "[data-testid=item-breakdown-subtotal]", text: /4本/
+  end
+
+  test "heading ids are unique on the page" do
+    item = items(:water)
+    Stock.create!(item:, location: locations(:pantry), box: boxes(:pantry_food_box), quantity: 1)
+    Stock.create!(item:, quantity: 1)
+
+    get item_path(item)
+
+    ids = css_select("[id]").map { |n| n["id"] }
+    assert_equal ids.uniq, ids
+  end
+
+  test "location and box names are escaped" do
+    location = Location.create!(name: "<b>棚</b>")
+    box = Box.create!(name: "<i>箱</i>", location:)
+    Stock.create!(item: items(:rice), location:, box:, quantity: 1)
+
+    get item_path(items(:rice))
+
+    assert_not_includes response.body, "<b>棚</b>"
+    assert_not_includes response.body, "<i>箱</i>"
+    assert_select "h3", text: /<b>棚<\/b>/
+    assert_select "h4", text: /<i>箱<\/i>/
   end
 
   test "breakdown shows the empty state without stocks" do
     get item_path(items(:rice))
 
     assert_select "section[data-testid=item-breakdown]" do
-      assert_select "[data-testid=item-breakdown-row]", 0
+      assert_select "[data-testid=item-breakdown-location]", 0
       assert_select "[data-testid=item-breakdown-empty]", text: /在庫はありません/
     end
   end

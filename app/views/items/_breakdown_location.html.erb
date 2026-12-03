@@ -1,0 +1,24 @@
+<%#
+  内訳の場所のまとまり（TICKET-009）。items/_breakdown の行 partial（ul の子）として描画する。
+  locals:
+    row - ItemBreakdown::LocationGroup
+          #key / #name / #icon / #subtotal_label / #stocks（箱なしの在庫）/ #boxes（BoxGroup の配列）
+%>
+<% heading_id = "item-breakdown-location-#{row.key}-heading" %>
+<li>
+  <section data-testid="item-breakdown-location" data-location-key="<%= row.key %>" aria-labelledby="<%= heading_id %>" class="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4">
+    <div class="flex items-center gap-2">
+      <h3 id="<%= heading_id %>" class="flex min-w-0 flex-1 items-center gap-2 font-headline text-base font-bold text-on-surface">
+        <%= icon row.icon, class: "text-xl text-on-surface-variant" %>
+        <span class="truncate"><%= row.name %></span>
+      </h3>
+      <p data-testid="item-breakdown-subtotal" class="text-xs text-on-surface-variant">小計 <span class="text-sm font-bold text-on-surface"><%= row.subtotal_label %></span></p>
+    </div>
+    <% if row.stocks.any? %>
+      <ul class="flex flex-col gap-2">
+        <%= render partial: "items/breakdown_stock", collection: row.stocks, as: :stock %>
+      </ul>
+    <% end %>
+    <%= render partial: "items/breakdown_box", collection: row.boxes, as: :box %>
+  </section>
+</li>
