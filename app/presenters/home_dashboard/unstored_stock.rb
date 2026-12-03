@@ -8,5 +8,10 @@ class HomeDashboard
     def quantity_label
       QuantityFormat.call(quantity, unit)
     end
+
+    # しまい待ちは定義上つねに場所未設定
+    def location_label
+      UNSET_LOCATION_LABEL
+    end
   end
 end

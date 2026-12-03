@@ -89,3 +89,15 @@ Presenter + 差し替え可能なデータソース + 値オブジェクトの�
 
 ### Decision
 **GO** — タスク分解へ進む。
+
+---
+
+## Implementation Validation（validate-impl, 2026-12-03）
+
+- **タスク**: 5 major / 9 sub-task すべて `[x]`
+- **テスト**: `bin/rails test` → 204 runs, 877 assertions, 0 failures, 0 errors, 0 skips（TICKET-005 / 021 のテストを含め、リグレッションなし。共通化された `test/support/view_token_usage.rb` による直書き検出も、新しい partial を含めて通過）
+- **要件トレーサビリティ**: Req 1–8 と Req 10 は単体テスト（`test/presenters/`）と request テスト（`test/controllers/home_demo_data_test.rb`）で検証済み。Req 9 は差分で確認した（`db/`、`config/routes.rb`、`app/views/stocks/*`、レイアウト、`app/models` は変更なし）
+- **設計整合**: design.md の Components（HomeDashboard、DemoSource、値オブジェクト 4 種、QuantityFormat、`_section` レイアウト partial と 3 セクション）と一致
+- **軽微な差分（Warning）**: 「場所未設定」の定数を `ExpiringStock` から `HomeDashboard::UNSET_LOCATION_LABEL` に移し、`UnstoredStock#location_label` でも共有した（文言の重複をなくすため）
+- **Warning**: 375px での目視確認は未実施（PR で依頼する）
+- **Decision**: **GO**

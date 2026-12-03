@@ -16,6 +16,13 @@ class HomeDashboard::ValueObjectsTest < ActiveSupport::TestCase
     assert_predicate stock, :frozen?
   end
 
+  test "UnstoredStock always labels its location as unset, same wording as ExpiringStock" do
+    stock = HomeDashboard::UnstoredStock.new(name: "ティッシュペーパー", quantity: 5, unit: "箱")
+
+    assert_equal "場所未設定", stock.location_label
+    assert_equal HomeDashboard::UNSET_LOCATION_LABEL, stock.location_label
+  end
+
   test "Summary holds the four counts" do
     summary = HomeDashboard::Summary.new(in_stock_count: 24, expiring_count: 2, restock_count: 2, unstored_count: 1)
 

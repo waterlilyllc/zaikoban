@@ -12,7 +12,6 @@ class HomeDashboard
   class ExpiringStock
     # この日数以下なら警告色で表示する
     URGENT_DAYS = 3
-    UNSET_LOCATION_LABEL = "場所未設定".freeze
 
     def days_left_label
       if days_left.negative?

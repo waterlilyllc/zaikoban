@@ -11,6 +11,9 @@
 # 現在は HomeDashboard::DemoSource（固定データ）を使う。実データ化するときは
 # 同じ契約を満たすデータソースを用意し、HomeController で差し替える。
 class HomeDashboard
+  # 収納場所が無い在庫の表示文言
+  UNSET_LOCATION_LABEL = "場所未設定".freeze
+
   # @param source [#summary, #expiring_stocks, #restock_items, #unstored_stocks]
   def initialize(source:)
     @source = source
