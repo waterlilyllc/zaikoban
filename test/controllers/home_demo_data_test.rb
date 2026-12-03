@@ -1,4 +1,5 @@
 require "test_helper"
+require "minitest/mock"
 
 # TICKET-003: ホームの仮データ表示
 class HomeDemoDataTest < ActionDispatch::IntegrationTest
@@ -73,6 +74,36 @@ class HomeDemoDataTest < ActionDispatch::IntegrationTest
     get "/"
 
     assert_select "[data-testid=home-root] a", 0
+  end
+
+  test "empty sections show a simple message instead of failing" do
+    empty_source = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks).new(
+      HomeDashboard::Summary.new(in_stock_count: 0, expiring_count: 0, restock_count: 0, unstored_count: 0), [], [], []
+    )
+
+    HomeDashboard::DemoSource.stub(:new, empty_source) { get "/" }
+
+    assert_response :success
+    %w[home-expiring home-restock home-unstored].each do |testid|
+      assert_select "section[data-testid=?]", testid do
+        assert_select "h2"
+        assert_select "ul", 0
+        assert_select "[data-testid=section-empty]", "該当するものはありません"
+      end
+    end
+  end
+
+  test "item names are HTML-escaped" do
+    name = %(<script>alert("x")</script>)
+    source = Struct.new(:summary, :expiring_stocks, :restock_items, :unstored_stocks).new(
+      HomeDashboard::Summary.new(in_stock_count: 1, expiring_count: 0, restock_count: 0, unstored_count: 1), [], [],
+      [HomeDashboard::UnstoredStock.new(name:, quantity: 1, unit: "個")]
+    )
+
+    HomeDashboard::DemoSource.stub(:new, source) { get "/" }
+
+    assert_not_includes response.body, name
+    assert_select "[data-testid=unstored-card] h3", name
   end
 
   test "GET / issues no database queries" do
