@@ -1,0 +1,23 @@
+<%#
+  追加フォームのエラー概要（role="alert" で即時に通知する）。各エラーは該当の入力欄へのリンク。
+  locals: registration - StockRegistration（errors が空なら何も出さない）
+%>
+<% if registration.errors.any? %>
+  <div data-testid="stock-form-errors" role="alert" tabindex="-1" class="rounded-xl border border-error bg-error-container p-4 text-on-error-container">
+    <p class="flex items-center gap-2 text-sm font-bold">
+      <%= icon "error", class: "text-[20px]" %>
+      <span>入力内容を確認してください</span>
+    </p>
+    <ul class="mt-2 list-disc space-y-1 pl-9 text-sm">
+      <% registration.errors.each do |error| %>
+        <li>
+          <% if error.attribute == :base %>
+            <%= error.message %>
+          <% else %>
+            <%= link_to error.message, "#stock_#{error.attribute}", class: token_list("underline", focus_ring_class) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

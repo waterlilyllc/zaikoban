@@ -47,16 +47,6 @@ class StockCardPresenter
     QuantityLabel.call(stock.quantity, stock.item.unit, fractions: true)
   end
 
-  # "期限切れ" / "今日まで" / "残りN日"。期限なしは nil
-  def expiry_label
-    ExpiryLabel.text(days_until_expiry)
-  end
-
-  # :danger（期限切れ〜残り3日）/ :warning（〜残り7日）/ :normal / nil（期限なし）
-  def expiry_tone
-    ExpiryLabel.tone(days_until_expiry)
-  end
-
   # 期限の状態バッジ（StockStatus 共通ルール）。期限なしは nil
   # @return [StockStatus::Badge, nil]
   def expiry_badge
