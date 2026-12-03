@@ -10,21 +10,15 @@ class HomeDashboard
   ExpiringStock = Data.define(:name, :quantity, :unit, :location_name, :expires_on, :days_left)
 
   class ExpiringStock
-    # この日数以下なら警告色で表示する
-    URGENT_DAYS = 3
+    # この日数以下なら警告色で表示する（共通ルール ExpiryLabel と同じ値）
+    URGENT_DAYS = ExpiryLabel::URGENT_DAYS
 
     def days_left_label
-      if days_left.negative?
-        "期限切れ"
-      elsif days_left.zero?
-        "今日まで"
-      else
-        "残り#{days_left}日"
-      end
+      ExpiryLabel.text(days_left)
     end
 
     def urgent?
-      days_left <= URGENT_DAYS
+      ExpiryLabel.urgent?(days_left)
     end
 
     def location_label
