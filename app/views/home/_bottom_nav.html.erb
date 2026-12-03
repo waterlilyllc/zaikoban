@@ -1,19 +1,19 @@
-<nav data-testid="home-bottom-nav" aria-label="メインナビゲーション" class="fixed inset-x-0 bottom-0 max-w-md mx-auto border-t border-slate-200 bg-white">
-  <ul class="grid grid-cols-4 text-xs text-slate-600">
-    <li class="flex flex-col items-center py-2" aria-current="page">
-      <span class="material-symbols-outlined text-primary">home</span>
+<nav data-testid="home-bottom-nav" aria-label="メインナビゲーション" class="fixed inset-x-0 bottom-0 max-w-md mx-auto border-t border-outline-variant bg-surface-container-lowest">
+  <ul class="grid grid-cols-4 text-xs text-on-surface-variant">
+    <li class="flex flex-col items-center py-2 text-primary" aria-current="page">
+      <%= icon "home", filled: true %>
       <span>ホーム</span>
     </li>
     <li class="flex flex-col items-center py-2">
-      <span class="material-symbols-outlined">inventory_2</span>
+      <%= icon "inventory_2" %>
       <span>備蓄</span>
     </li>
     <li class="flex flex-col items-center py-2">
-      <span class="material-symbols-outlined">shopping_cart</span>
+      <%= icon "shopping_cart" %>
       <span>買い物</span>
     </li>
     <li class="flex flex-col items-center py-2">
-      <span class="material-symbols-outlined">person</span>
+      <%= icon "person" %>
       <span>設定</span>
     </li>
   </ul>

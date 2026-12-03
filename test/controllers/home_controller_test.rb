@@ -76,4 +76,63 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get "/"
     assert_select "nav[data-testid=?][aria-label=?]", "home-bottom-nav", "メインナビゲーション"
   end
+
+  # --- TICKET-002 design tokens ---
+
+  test "GET / tailwind config is generated from DesignTokens" do
+    get "/"
+    config = css_select("script#tailwind-config").first.text
+    assert_includes config, %("on-surface-variant":"#43474e")
+    assert_includes config, %("borderRadius":{"DEFAULT":"0.25rem")
+    assert_includes config, %("headline":["Plus Jakarta Sans","Noto Sans JP","sans-serif"])
+    assert_equal DesignTokens::COLORS.size, config.scan(/"[a-z-]+":"#[0-9a-f]{6}"/).size
+  end
+
+  test "layout does not hard-code token values" do
+    layout_sources = Dir[Rails.root.join("app/views/layouts/{application,_tailwind,_fonts}.html.erb")].map { |f| File.read(f) }.join
+    assert_no_match(/#[0-9a-fA-F]{6}\b/, layout_sources, "color values must come from DesignTokens")
+    assert_no_match(/fontFamily\s*:/, layout_sources, "fontFamily must come from DesignTokens")
+  end
+
+  test "GET / body uses surface tokens for background and text" do
+    get "/"
+    assert_select "body.font-sans.bg-surface.text-on-surface"
+  end
+
+  test "GET / defines shared Material Symbols styles" do
+    get "/"
+    styles = css_select("style").map(&:text).join
+    assert_match(/\.material-symbols-outlined\s*\{[^}]*font-variation-settings:[^}]*"FILL" 0/, styles)
+    assert_match(/\.material-symbols-outlined\.icon-filled\s*\{[^}]*font-variation-settings:[^}]*"FILL" 1/, styles)
+  end
+
+  test "GET / home icons are rendered via icon helper and hidden from screen readers" do
+    get "/"
+    icons = css_select("[data-testid=home-root] .material-symbols-outlined")
+    assert_not_empty icons
+    icons.each { |node| assert_equal "true", node["aria-hidden"], "icon #{node.text} must be aria-hidden" }
+  end
+
+  test "GET / active bottom nav item shows a filled icon" do
+    get "/"
+    assert_select "[data-testid=home-bottom-nav] [aria-current=page] .material-symbols-outlined.icon-filled", text: "home"
+  end
+
+  test "GET / headings use the headline font token" do
+    get "/"
+    assert_select "[data-testid=home-header] h1.font-headline"
+    assert_select "[data-testid=home-root] h2" do |headings|
+      headings.each { |h| assert_includes h["class"].split, "font-headline" }
+    end
+  end
+
+  test "GET / home root uses the surface background token" do
+    get "/"
+    assert_select "[data-testid=home-root].bg-surface"
+  end
+
+  test "GET / loads Material Symbols with display=block to avoid ligature flash" do
+    get "/"
+    assert_select "link[href*=?][href*=?]", "Material+Symbols+Outlined", "display=block"
+  end
 end

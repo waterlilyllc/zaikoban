@@ -31,7 +31,10 @@ Docker ベースのコンテナ化されたモノリシック Rails アプリケ
 ### UI / Design Tokens
 
 - カラー・角丸・フォントはデザイントークンとして共通化し、ERB 側でのクラス直書きを減らす
-- primary / secondary などは Tailwind config（`tailwind.config`）で拡張
+- トークンの単一定義元は `lib/design_tokens.rb`（`DesignTokens`、FIX HTML 準拠の M3 カラーロール 47 色・角丸・フォント）。`tailwind.config.theme.extend` は `layouts/_tailwind.html.erb` で `tailwind_theme_extend_json` から生成し、値をレイアウトに直書きしない
+- ビューでは `bg-surface` / `text-on-surface-variant` / `border-outline-variant` / `rounded-xl` / `font-headline` などトークン由来クラスを使い、`slate-*` 等の既定パレット・`white`/`black`・任意値色（`text-[#...]`）は使わない
+- フォント: 本文 `font-sans`（= `font-body`、Noto Sans JP 優先）、見出し `font-headline`、ラベル `font-label`。`font-display` は TICKET-001 互換エイリアスで新規利用しない
+- アイコンは `icon "name", filled: false, class: "..."`（`DesignTokensHelper#icon`）で描画する（`aria-hidden="true"` 付与、塗りつぶしは `icon-filled`）。`material-symbols-outlined` の直書きや `font-variation-settings` のインライン指定はしない
 - モバイル優先で設計し、PC はブレークポイントで調整
 
 ### Testing
