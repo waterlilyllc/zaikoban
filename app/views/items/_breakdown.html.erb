@@ -4,12 +4,15 @@
     rows        - 行の配列。各行は row_partial が使うメソッドに応答すること
     row_partial - 1 行（li）を描く partial（locals: row）。既定 "items/breakdown_location"
                   （行は ItemBreakdown::LocationGroup。場所 → 箱 → 在庫のまとめは TICKET-009）
+    empty_action - 任意。rows が空のときの操作（shared/_empty_state の action。TICKET-018）
 %>
 <% row_partial = local_assigns.fetch(:row_partial, "items/breakdown_location") %>
 <section data-testid="item-breakdown" aria-labelledby="item-breakdown-heading" class="flex flex-col gap-3">
   <h2 id="item-breakdown-heading" class="font-headline text-lg font-bold text-on-surface">内訳</h2>
   <% if rows.empty? %>
-    <p data-testid="item-breakdown-empty" class="rounded-2xl bg-surface-container-lowest p-4 text-sm text-on-surface-variant">在庫はありません</p>
+    <%= render "shared/empty_state", testid: "item-breakdown-empty", compact: true, icon: "inventory_2",
+          title: "在庫はありません", description: "買ってきたら在庫を登録しましょう",
+          action: local_assigns[:empty_action] %>
   <% else %>
     <ul class="flex flex-col gap-2">
       <% rows.each do |row| %>

@@ -114,4 +114,37 @@ class EmptyStatesTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=shopping-list-unpurchased-empty]", 0
     assert_select "[data-testid=shopping-list-purchased-empty]", 1
   end
+
+  # --- アイテム詳細 ---
+
+  test "/items/:id without stocks offers adding a stock with the name prefilled" do
+    item = items(:rice)
+
+    get item_path(item)
+
+    empty = css_select("section[data-testid=item-breakdown] [data-testid=item-breakdown-empty]").sole
+    assert_select empty, "[data-testid=empty-state-title]", "在庫はありません"
+    assert_select empty, "[data-testid=empty-state-description]", "買ってきたら在庫を登録しましょう"
+    assert_action empty, new_stock_path(name: "お米"), "在庫を追加する"
+  end
+
+  test "/stocks/new prefills the name from the query parameter" do
+    get new_stock_path(name: "お米")
+
+    assert_response :success
+    assert_select "input#stock_name[value=?]", "お米"
+  end
+
+  test "/stocks/new escapes the prefilled name and ignores other parameters" do
+    get new_stock_path(name: %("><script>x</script>), quantity: "5")
+
+    assert_not_includes response.body, "<script>x</script>"
+    assert_select "input#stock_quantity:not([value])"
+  end
+
+  test "/stocks/new without a name keeps the field empty" do
+    get new_stock_path
+
+    assert_select "input#stock_name:not([value])"
+  end
 end
