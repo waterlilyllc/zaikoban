@@ -56,7 +56,10 @@ class StocksViewTest < ActionView::TestCase
   test "index renders the empty state when there are no stocks" do
     @stocks = []
     render template: "stocks/index"
-    assert_select "[data-testid=stock-list-empty]", 1
+    assert_select "main[data-testid=stock-list] [data-testid=stock-list-empty]", 1 do
+      assert_select "span.material-symbols-outlined", "inventory_2"
+      assert_select "p", text: "まだ備蓄が登録されていません"
+    end
     assert_select "[data-testid=stock-card]", 0
   end
 

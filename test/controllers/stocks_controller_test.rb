@@ -114,13 +114,29 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "empty state is shown inside the list container when there are no stocks" do
-    get stocks_path
-    assert_select "main[data-testid=stock-list] [data-testid=stock-list-empty]", 1 do
-      assert_select "span.material-symbols-outlined", "inventory_2"
-      assert_select "p", text: "まだ備蓄が登録されていません"
+  test "GET /stocks renders multiple dummy stock cards instead of the empty state" do
+    travel_to Time.zone.local(2026, 12, 3, 9) do
+      get stocks_path
     end
-    assert_select "[data-testid=stock-card]", 0
+    cards = css_select("main[data-testid=stock-list] article[data-testid=stock-card]")
+    assert_operator cards.size, :>=, 2
+    assert_select "[data-testid=stock-list-empty]", 0
+
+    assert_select "article h2", text: "牛乳"
+    assert_select "article span", text: "冷蔵庫"
+    assert_select "article span", text: "1/4"
+    assert_select "[data-testid=stock-card-expiry][data-tone=danger]", text: "残り2日"
+    assert_select "[data-testid=stock-card-expiry]", text: "今日まで"
+    assert_select "[data-testid=stock-card-expiry]", text: "期限切れ"
+    assert_select "article span", text: "場所未設定"
+    assert_select "a[data-testid=stock-card-link][href=?][aria-label=?]", "#", "牛乳の詳細"
+  end
+
+  test "GET /stocks does not read stock records from the database" do
+    queries = []
+    callback = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get stocks_path }
+    assert_empty queries
   end
 
   test "GET /stocks sets the page title to 備蓄一覧 - 在庫番" do
