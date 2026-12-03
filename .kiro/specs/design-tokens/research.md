@@ -128,3 +128,14 @@
 
 ### Decision
 **GO** — タスク分解へ進む。
+
+---
+
+## Implementation Validation（validate-impl, 2026-12-03）
+
+- **タスク**: 5 major / 10 sub-task すべて `[x]`
+- **テスト**: `bin/rails test` → 48 runs, 389 assertions, 0 failures, 0 errors, 0 skips（既存 13 件を含めリグレッションなし）
+- **要件トレーサビリティ**: Req 1–6, 7.1–7.3, 7.5, 9 は自動テストで検証済み。Req 7.4（外部リソース障害時のフォールバック）と 375px / 1280px の目視確認は手動 DoD として PR レビュー時に確認を依頼。Req 8 は差分確認で担保（`app/models` / `db` / `config/routes.rb` / stocks 系 / Gemfile の変更なし）
+- **設計整合**: `lib/design_tokens.rb`、`app/helpers/design_tokens_helper.rb`、`layouts/_tailwind.html.erb`、`layouts/_fonts.html.erb` が design.md の Components と一致
+- **Warning**: 手動 DoD（目視）が未実施（Playwright が利用できない環境のため）
+- **Decision**: **GO**
