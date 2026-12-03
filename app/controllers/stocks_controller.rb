@@ -17,10 +17,12 @@ class StocksController < ApplicationController
     @autofocus_search = params[:focus] == "search"
   end
 
-  # GET /stocks/new — 追加フォーム（TICKET-011）
-  # name パラメータがあれば名前の欄の初期値にする（アイテム詳細の「在庫を追加する」から。TICKET-018）
+  # GET /stocks/new(?name=…&location_name=…&box_name=…) — 追加フォーム（TICKET-011）
+  # クエリは入力済みの値にする:
+  #   name                    — アイテム詳細の「在庫を追加する」から（TICKET-018）
+  #   location_name / box_name — 完了バナーの「続けて追加」から（TICKET-014）
   def new
-    @registration = StockRegistration.new(name: params[:name].presence)
+    @registration = StockRegistration.new(prefill_params)
     load_form_options
   end
 
@@ -38,6 +40,12 @@ class StocksController < ApplicationController
   end
 
   private
+
+  # 入力済みにできるのは品名・場所名・箱名だけ（スカラー以外は permit で落ちる。空は nil）
+  PREFILL_KEYS = %i[name location_name box_name].freeze
+  def prefill_params
+    params.slice(*PREFILL_KEYS).permit(*PREFILL_KEYS).to_h.transform_values(&:presence)
+  end
 
   def registration_params
     params.require(:stock).permit(:name, :quantity, :unit, :expires_on, :location_name, :box_name)
