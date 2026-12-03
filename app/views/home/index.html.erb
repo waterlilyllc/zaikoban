@@ -1,6 +1,17 @@
 <main data-testid="home-root" class="max-w-md mx-auto min-h-screen pb-40 bg-surface">
   <%= render "header" %>
   <%= render "summary", summary: @dashboard.summary %>
+  <%# 初回（在庫あり 0 件かつ全セクションが空）: 最初の登録を案内する（TICKET-018） %>
+  <% if @dashboard.summary.in_stock_count.zero? && [@dashboard.expiring_stocks, @dashboard.restock_items, @dashboard.unstored_stocks].all?(&:empty?) %>
+    <div class="px-4 pt-2">
+      <%= render "shared/empty_state",
+            testid: "home-first-run",
+            icon: "inventory_2",
+            title: "最初の備蓄を登録しましょう",
+            description: "登録すると、期限が近いものや補充が必要なものがここに表示されます",
+            action: { label: "備蓄を追加する", path: new_stock_path, icon: "add" } %>
+    </div>
+  <% end %>
   <%= render "actions" %>
   <%= render "expiring", stocks: @dashboard.expiring_stocks %>
   <%= render "restock", items: @dashboard.restock_items %>

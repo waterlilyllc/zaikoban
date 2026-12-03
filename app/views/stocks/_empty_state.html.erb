@@ -1,6 +1,7 @@
-<%# FIX HTML に空状態のデザインが無いため、カードと同じトークンで暫定配置。文言・導線の磨き込みは TICKET-018 %>
-<section data-testid="stock-list-empty" class="bg-surface-container-lowest rounded-2xl p-8 flex flex-col items-center gap-3 text-center shadow-[0_8px_24px_-8px_rgba(47,52,48,0.04)]">
-  <%= icon "inventory_2", class: "text-on-surface-variant text-[40px]" %>
-  <p class="text-base font-bold text-on-surface">まだ備蓄が登録されていません</p>
-  <p class="text-sm text-on-surface-variant font-medium">右下の＋ボタンから追加できます</p>
-</section>
+<%# 備蓄が 1 件も無いときの空状態（TICKET-005 → TICKET-018 で共通の shared/_empty_state に統一） %>
+<%= render "shared/empty_state",
+      testid: "stock-list-empty",
+      icon: "inventory_2",
+      title: "まだ備蓄がありません",
+      description: "最初の備蓄を登録して、期限や残りを管理しましょう",
+      action: { label: "備蓄を追加する", path: new_stock_path, icon: "add" } %>

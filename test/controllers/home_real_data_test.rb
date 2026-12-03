@@ -87,7 +87,7 @@ class HomeRealDataTest < ActionDispatch::IntegrationTest
       assert_equal 0, summary_count(testid), testid
     end
     %w[home-expiring home-restock home-unstored].each do |testid|
-      assert_select "section[data-testid=?] [data-testid=section-empty]", testid, "該当するものはありません"
+      assert_select "section[data-testid=?] [data-testid=section-empty]", testid, /はありません/
     end
   end
 

@@ -112,7 +112,7 @@ class HomeDisplayTest < ActionDispatch::IntegrationTest
       assert_select "section[data-testid=?]", testid do
         assert_select "h2"
         assert_select "ul", 0
-        assert_select "[data-testid=section-empty]", "該当するものはありません"
+        assert_select "[data-testid=section-empty]", /はありません/
       end
     end
   end

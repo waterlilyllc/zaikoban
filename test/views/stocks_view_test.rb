@@ -67,7 +67,8 @@ class StocksViewTest < ActionView::TestCase
     render template: "stocks/index"
     assert_select "main[data-testid=stock-list] [data-testid=stock-list-empty]", 1 do
       assert_select "span.material-symbols-outlined", "inventory_2"
-      assert_select "p", text: "まだ備蓄が登録されていません"
+      assert_select "p", text: "まだ備蓄がありません"
+      assert_select "a[href=?]", "/stocks/new", text: /備蓄を追加する/
     end
     assert_select "[data-testid=stock-card]", 0
   end

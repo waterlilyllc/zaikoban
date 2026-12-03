@@ -9,7 +9,8 @@
     item_actions - 任意。item を受け取り、カードのリンクの外（直後）に置く操作の HTML（または nil）を返す Proc。
                    リンクの中にボタンを置くと操作要素が入れ子になるため、操作はここに渡す（TICKET-017）
   ブロック: |item| を受け取り、1 件分のカードを返す（<li> とカード全体のリンクはこの枠が付ける）
-  items が空なら簡易メッセージを表示する（本格的な空状態 UI は TICKET-018）。
+    empty_icon   - 任意。空状態のアイコン（既定 "check_circle"）
+  items が空なら「<title>はありません」の空状態（shared/_empty_state の compact）を表示する（TICKET-018）。
 %>
 <section data-testid="<%= testid %>" class="px-4 py-4">
   <div class="mb-3 flex items-center justify-between">
@@ -17,7 +18,8 @@
     <%= link_to "すべて見る", see_all_path, aria: { label: "#{title}をすべて見る" }, class: token_list("rounded text-sm font-bold text-primary", focus_ring_class) %>
   </div>
   <% if items.empty? %>
-    <p data-testid="section-empty" class="rounded-xl bg-surface-container-low p-4 text-sm text-on-surface-variant">該当するものはありません</p>
+    <%= render "shared/empty_state", testid: "section-empty", compact: true,
+          icon: local_assigns.fetch(:empty_icon, "check_circle"), title: "#{title}はありません" %>
   <% else %>
     <ul class="flex flex-col gap-3">
       <% items.each do |item| %>

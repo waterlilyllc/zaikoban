@@ -18,8 +18,9 @@ class StocksController < ApplicationController
   end
 
   # GET /stocks/new — 追加フォーム（TICKET-011）
+  # name パラメータがあれば名前の欄の初期値にする（アイテム詳細の「在庫を追加する」から。TICKET-018）
   def new
-    @registration = StockRegistration.new
+    @registration = StockRegistration.new(name: params[:name].presence)
     load_form_options
   end
 
