@@ -10,11 +10,16 @@
 </style>
 <div data-testid="stock-list-root" class="bg-surface text-on-surface font-body antialiased min-h-screen min-h-[max(884px,100dvh)] flex flex-col relative pb-28 max-w-md mx-auto">
   <%= render "header" %>
-  <%= render "search_bar" %>
+  <%= render "search_bar", query: @search.query, autofocus: @autofocus_search %>
+  <% if @search.active? %>
+    <%= render "search_status", query: @search.query, count: @stocks.size %>
+  <% end %>
   <%= render "category_chips" %>
   <main data-testid="stock-list" class="flex-1 px-4 py-4 flex flex-col gap-4">
     <% if @stocks.any? %>
       <%= render partial: "stock_card", collection: @stocks, as: :stock %>
+    <% elsif @search.active? %>
+      <%= render "no_results", query: @search.query %>
     <% else %>
       <%= render "empty_state" %>
     <% end %>

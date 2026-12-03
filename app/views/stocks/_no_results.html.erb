@@ -1,0 +1,7 @@
+<%# 検索結果 0 件の空状態（「備蓄が無い」空状態とは区別する）。文言・導線の磨き込みは TICKET-018。locals: query - String %>
+<section data-testid="stock-list-no-results" class="bg-surface-container-lowest rounded-2xl p-8 flex flex-col items-center gap-3 text-center shadow-[0_8px_24px_-8px_rgba(47,52,48,0.04)]">
+  <%= icon "search_off", class: "text-on-surface-variant text-[40px]" %>
+  <p class="text-base font-bold text-on-surface break-all">「<%= query %>」に一致する備蓄はありません</p>
+  <p class="text-sm text-on-surface-variant font-medium">別のことばで探すか、検索をクリアしてください</p>
+  <%= link_to "検索をクリア", stocks_path, class: "mt-1 px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-bold hover:bg-surface-variant transition-colors" %>
+</section>

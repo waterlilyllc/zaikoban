@@ -8,7 +8,11 @@ class StocksViewTest < ActionView::TestCase
 
   # stocks/index は相対 partial 名（render "header" 等）を使うため、
   # StocksController 配下として描画されるよう controller_path を合わせる
-  setup { controller.controller_path = "stocks" }
+  setup do
+    controller.controller_path = "stocks"
+    @search = StockSearch.new(nil)
+    @autofocus_search = false
+  end
 
   def build_stock(**overrides)
     StockCardStub.new(
