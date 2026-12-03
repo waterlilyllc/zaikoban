@@ -93,6 +93,33 @@
 - `.kiro/specs/home-layout/`（TICKET-001 の分解方針）
 - Rails Guides: Layouts and Rendering（`content_for`, collection rendering）, Testing（`ActionView::TestCase`）
 
+## Addendum: TICKET-002 マージ後の再設計（PR #34 レビュー対応）
+
+TICKET-002（PR #33）のマージにより前提が変わったため、以下のとおり方針を更新した。
+
+- **Decision 1 の更新**: layout が触れる状態になったため、`<title>` を `content_for?(:title) ? yield(:title) : "在庫番 - ホーム"` に 1 行変更。`/stocks` は「備蓄一覧 - 在庫番」、`/` は「在庫番 - ホーム」を維持（Req 2.7 / 2.8）。
+- **Decision 2 の更新**: FIX のトークン系クラスは `DesignTokens` で有効になった。FIX の任意値の色・フォントも `DesignTokens` の対応するトークンに置き換えた（Req 12）。
+
+| FIX の値 | 置換後 | 根拠 |
+|---|---|---|
+| `bg-[#FCF9F3]` + `bg-[#F6F3ED]`（ヘッダー） | `bg-surface-container-low` | 後勝ちの `#F6F3ED` = surface-container-low |
+| `text-[#335278]` / `hover:text-[#335278]` | `text-primary` / `hover:text-primary` | `#335278` = primary |
+| `hover:bg-[#EBE8E2]` | `hover:bg-surface-container-high` | `#ebe8e2` |
+| `text-[#43474E]` | `text-on-surface-variant` | `#43474e` |
+| `bg-[#4C6A92]` | `bg-primary-container` | `#4c6a92` |
+| `text-white` | `text-on-primary` | `#ffffff`（primary 系の前景色ロール） |
+| `bg-[#FFFFFF]` | `bg-surface-container-lowest` | `#ffffff` |
+| `border-[#F0EEE8]/20` | `border-surface-container/20` | `#f0eee8` |
+| `dark:*`（`slate-*`、`#4C6A92`） | 削除 | dark 用トークンが未定義で、`<html class="light">` 固定のため |
+| `font-['Plus_Jakarta_Sans','Noto_Sans_JP']` | `font-headline`（h1）/ `font-label`（ナビ） | HEADLINE_FONT_STACK |
+| `tracking-[0.05em]` | `tracking-wider` | 0.05em で同値 |
+| `w-[56px] h-[56px]` | `w-14 h-14` | 56px で同値 |
+| `text-[24px] leading-none` | `text-2xl leading-none` | font-size 24px で同値。line-height は leading-none が優先される |
+| `<span class="material-symbols-outlined" style="font-variation-settings…">` | `icon "name", filled:, class:` | tech.md（備蓄一覧のナビのみ `filled: true`） |
+
+- `text-[10px]` / `text-[11px]` / `text-[14px]` / `text-[28px]` / `text-[40px]` と `shadow-[...]` は、該当するトークンも同等の標準スケールも無いため任意値のまま残す（Req 12.4）。
+- 静的検査は `test/support/view_token_usage.rb` に共通化し、home と stocks の両方に適用した（任意値によるフォント指定の検出を追加）。
+
 ## Design Review（validate-design 結果）
 
 **判定: GO**

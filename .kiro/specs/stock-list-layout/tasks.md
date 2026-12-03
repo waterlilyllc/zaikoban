@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> 進め方: **TDD 厳守**。各 sub-task は Red（失敗テスト先行）→ Green（最小実装）→ Refactor の順に進める。`app/views/layouts/`・`app/views/home/`・`db/`・`app/models/` には触れない。
+> 進め方: **TDD 厳守**。各 sub-task は Red（失敗テスト先行）→ Green（最小実装）→ Refactor の順に進める。`app/views/home/`・`db/`・`app/models/` には触れない（layout は 6.3 の `<title>` 1 行のみ）。
 
 - [x] 1. ルーティングとコントローラ
 - [x] 1.1 `/stocks` の routing テストを Red で追加する
@@ -43,13 +43,20 @@
 - [x] 5.2 全テスト Green を維持したまま重複・命名を整理し、スコープ外ディレクトリに差分が無いことを `git diff --stat` で確認する
   - _Requirements: 10.1, 10.2, 10.3_
 
+- [x] 6. TICKET-002 マージ後のトークン採用（PR #34 レビュー対応）
+- [x] 6.1 `origin/master` に rebase し、`DesignTokens` / `icon` ヘルパ / tech.md の規約を確認する
+- [x] 6.2 トークン使用の静的検査を `test/support/view_token_usage.rb` に共通化し、stocks 向け検査を Red で追加する（任意値のフォント指定の検出を追加）
+  - _Requirements: 12.1, 12.2, 12.3, 12.5_
+- [x] 6.3 `/stocks` のタイトル「備蓄一覧 - 在庫番」と `/` の既定タイトルのテストを Red で追加し、layout の `<title>` を `content_for` に対応させて Green にする
+  - _Requirements: 2.7, 2.8_
+- [x] 6.4 stocks の view の任意値の色・フォント・`slate-*`・`text-white`・アイコン直書きをトークンクラスと `icon` ヘルパに置換して Green にする
+  - _Requirements: 2.4, 12.1, 12.2, 12.3, 12.4_
+
 ## Implementation Validation（validate-impl 結果）
 
-**判定: GO**（自動テスト 40 runs / 188 assertions / 0 failures）
+**判定: GO**（TICKET-002 / TICKET-021 マージ後の master に rebase したフルスイート: 167 runs / 738 assertions / 0 failures）
 
 - 要件カバレッジ: Req 1–11 の全受入基準を統合テスト（`test/controllers/stocks_controller_test.rb`）と view テスト（`test/views/stocks_view_test.rb`）で検証。Req 9.5 / 9.6 の表示幅は手動確認項目。
 - 設計整合: partial 構成・ローカル変数インターフェース・`data-testid` 命名は design.md どおり。
-- スコープ: `app/views/layouts/`・`app/views/home/`・`db/`・`app/models/` に差分なし。
-- 既知の制約（PR に記載）:
-  - FIX のトークン系クラス（`bg-surface` 等）は TICKET-002 マージまで色が適用されない
-  - タブタイトルは layout が `yield(:title)` に対応するまで「在庫番 - ホーム」のまま
+- スコープ: `app/views/home/`・`db/`・`app/models/` に差分なし。layout は `<title>` 1 行のみ。`test/views/home_token_usage_test.rb` は共通モジュール利用へリファクタ（検査内容は同等で、任意値のフォント指定の検出を追加）。
+- 未対応だった制約（トークン未適用・タイトル）は TICKET-002 マージ後に本 PR で解消済み。

@@ -6,7 +6,7 @@
 
 **Purpose**: 備蓄一覧の骨格（ヘッダー / 検索バー / カテゴリチップ / リストコンテナ / カード / 空状態 / FAB / ボトムナビ）を、後続チケットが partial 単位で拡張できる形で提供する。
 **Users**: 家庭の備蓄を管理するエンドユーザー（スマホ主用）。
-**Impact**: `config/routes.rb` に 1 行追加し、`StocksController` と `app/views/stocks/` を新設する。共通レイアウト・home・DB・モデルは変更しない。
+**Impact**: `config/routes.rb` に 1 行追加し、`StocksController` と `app/views/stocks/` を新設する。home・DB・モデルは変更しない。共通レイアウトは `<title>` のページ別対応 1 行のみ変更する。配色・フォント・アイコンは TICKET-002 の `DesignTokens` / `icon` ヘルパに従う。
 
 ### Goals
 - `GET /stocks` が 200 で FIX 準拠の骨格を返す
@@ -19,10 +19,10 @@
 - 検索・カテゴリ絞り込みの挙動（TICKET-007）
 - 空状態 UI の磨き込み（TICKET-018）
 - ホームからの導線（TICKET-004）
-- Tailwind デザイントークンの登録（TICKET-002）
+- デザイントークンの追加・変更（TICKET-002 で導入済みのものを使用するのみ）
 - Stock / Item / Location モデル（TICKET-021）
 - 「使った」の非同期処理（Turbo / Stimulus / API）
-- 共通レイアウトの変更（タイトル切替含む）
+- 共通レイアウトの `<title>` 以外の変更
 
 ## Architecture
 
@@ -42,7 +42,7 @@ graph TB
     Browser[Browser]
     Router[Rails Router]
     StocksCtl[StocksController index]
-    Layout[layouts application 既存 変更なし]
+    Layout[layouts application title のみ content_for 対応]
     Index[stocks index]
     Header[stocks _header]
     Search[stocks _search_bar]
@@ -67,7 +67,7 @@ graph TB
 
 **Architecture Integration**:
 - Selected pattern: MVC + partial composition。FIX HTML のブロック境界と後続チケットの責務境界を partial 境界に一致させる。
-- Domain/feature boundaries: `stocks/` 配下に閉じる。共通レイアウト・home には依存（読み取り）のみ。
+- Domain/feature boundaries: `stocks/` 配下に閉じる。home には依存しない。共通レイアウトは `<title>` 行のみ変更。
 - Existing patterns preserved: 空アクションに近い skinny controller、`data-testid`、`render "partial"` 記法。
 - New components rationale: 備蓄一覧固有の view 群は既存に存在しないため新設。ボトムナビは FIX 間で項目が異なり、home 不可触のため stocks 専用で作成（共通化は TICKET-004 / 023 で検討）。
 - Steering compliance: structure.md の「画面単位でコントローラと view を対応、共通 UI は partial に抽出」、tech.md の Tailwind CDN / Material Symbols、product.md のモバイルファースト・空状態重視に準拠。
@@ -76,7 +76,8 @@ graph TB
 
 | Layer | Choice / Version | Role in Feature | Notes |
 |-------|------------------|-----------------|-------|
-| Frontend | Tailwind CSS CDN（既存） | ユーティリティクラス | FIX のトークン系クラスは TICKET-002 で有効化 |
+| Frontend | Tailwind CSS CDN + `DesignTokens`（TICKET-002） | トークン由来のユーティリティクラス | `lib/design_tokens.rb` → `layouts/_tailwind` で theme.extend に注入 |
+| Frontend | `DesignTokensHelper#icon` | アイコン描画 | `aria-hidden` 自動付与、`filled:` で `icon-filled` |
 | Frontend | Material Symbols Outlined（既存） | アイコン | `aria-hidden="true"` で装飾扱い |
 | Backend | Rails 7.1.5 / Ruby 3.2.8 | ルーティング・描画 | 既存 |
 | Template | ERB、`content_for`、collection rendering | 合成 | 標準機能 |
@@ -102,9 +103,10 @@ flowchart TD
 | 1.1–1.5 | ルート / 200 / `stocks_path` / 既存ルート維持 / index 限定 | Routes, StocksController | `resources :stocks, only: :index` |
 | 1.6 | DB 非アクセス | StocksController | `@stocks = []` |
 | 2.1–2.4 | ブロック順・partial 分割・testid・FIX クラス厳守 | stocks/index + 各 partial | `render` |
-| 2.5 | layout 不変 | — | 既存 layout 使用 |
+| 2.5 | layout は title 1 行のみ変更 | application layout | `content_for?(:title) ? yield(:title) : "在庫番 - ホーム"` |
 | 2.6 | `<body>` クラスを最外殻へ | stocks/index | `div[data-testid=stock-list-root]` |
-| 2.7 | タイトル提供 | stocks/index | `content_for :title` |
+| 2.7–2.8 | ページ別タイトル / 既定タイトル | stocks/index, application layout | `content_for :title` |
+| 12.1–12.5 | トークン順守 | stocks/* 全 partial | `DesignTokens` クラス、`icon` ヘルパ、`ViewTokenUsage` 静的検査 |
 | 3.1–3.4 | ヘッダー | stocks/_header | — |
 | 4.1–4.4 | 検索バー | stocks/_search_bar | `role="search"`, `aria-label` |
 | 5.1–5.5 | カテゴリチップ | stocks/_category_chips | `aria-pressed`, `.hide-scrollbar` |
@@ -229,6 +231,14 @@ end
 - ホーム: `href=root_path`、備蓄一覧: `href=stocks_path` + `aria-current="page"` + FIX 選択クラス、履歴・設定: 遷移先未定のため `href` を持たない `<a>`（フォーカス対象外のプレースホルダ。FIX の見た目は維持）
 - アイコンは `aria-hidden`、ラベルは可視テキスト。
 
+## Design Tokens 適用方針
+
+- 色: `DesignTokens::COLORS` のロール名クラスのみ使用（FIX の hex との対応表は research.md Addendum）。`dark:` 系は dark トークンが未定義のため付与しない。
+- フォント: 見出し `font-headline`、ナビのラベル `font-label`、本文は layout の `font-sans`（= `font-body`）を継承。
+- アイコン: すべて `icon "name", filled:, class:`。直書きの `material-symbols-outlined` / `font-variation-settings` は禁止。
+- サイズ・影: 同等の標準スケールがあれば置換（`w-14`, `text-2xl`, `tracking-wider`）。無いもの（`text-[10px]` 等、`shadow-[...]`）は任意値を許容。
+- 検査: `test/support/view_token_usage.rb`（`ViewTokenUsage#define_token_usage_tests`）を `StocksTokenUsageTest` / `HomeTokenUsageTest` で共有。
+
 ## Data Models
 
 本チケットでは永続データを扱わない。カードが要求する読み取り専用インターフェース（上記 Stock card locals）のみを定義する。テストでは以下のようなテスト用 `Struct` を用いる。
@@ -248,7 +258,6 @@ StockCardStub = Struct.new(:name, :location_name, :image_url, :remaining_label, 
 | データ | 品名が長い | FIX の `truncate` で 1 行省略、`min-w-0` で横はみ出し防止 |
 | データ | 品名に HTML 特殊文字 | ERB 既定エスケープでテキスト表示 |
 | 外部 | Tailwind CDN / Fonts 取得失敗 | 意味のある DOM（見出し・ラベル・ボタン文言）で可読性を保つ（home と同方針） |
-| 依存 | TICKET-002 未マージ | トークン系クラスが未適用。レイアウト崩れは起こさず色のみ欠落（既知、PR に記載） |
 
 ## Testing Strategy
 
@@ -265,6 +274,8 @@ StockCardStub = Struct.new(:name, :location_name, :image_url, :remaining_label, 
 | T8 | チップ | 5 個・順序・`aria-pressed`・`type=button` |
 | T9 | 空状態 | 0 件で `stock-list-empty` が `main` 内に出る、`stock-card` 無し |
 | T10 | FAB / nav | `aria-label="備蓄を追加"`、nav の aria-label、4 項目、`aria-current` |
+| T12 | タイトル | `/stocks` → 「備蓄一覧 - 在庫番」、`/` → 「在庫番 - ホーム」 |
+| T13 | トークン順守 | `StocksTokenUsageTest`（任意値の色・フォント、既定パレット、white/black、アイコン直書き、font-variation-settings） |
 | T11 | a11y 横断 | 全 `button` に `type`、全 `.material-symbols-outlined` に `aria-hidden="true"` |
 
 ### View（`test/views/stocks_view_test.rb`、`ActionView::TestCase`）
@@ -282,7 +293,7 @@ Red（テスト追加・失敗確認）→ Green（最小実装）→ Refactor �
 
 ### Manual Verification（DoD）
 - M1: 375px で水平スクロール無し、1280px で中央寄せ表示（Req 9.5, 9.6）
-- M2: TICKET-002 マージ後に FIX と目視比較
+- M2: FIX HTML と目視比較（トークン置換後の配色が FIX と一致すること）
 
 ## Security Considerations
 - XSS: 文字列は ERB `<%= %>` のみで出力、`html_safe` / `raw` 不使用（Req 9.4）。`aria-label` 内の品名も属性エスケープされる。
@@ -304,7 +315,7 @@ Red（テスト追加・失敗確認）→ Green（最小実装）→ Refactor �
 
 ## Migration Strategy
 - 新規画面のためデータ移行無し。
-- フォローアップ（別チケット / PR）: layout の `<title>` を `content_for?(:title) ? yield(:title) : "在庫番 - ホーム"` に 1 行変更（TICKET-002 マージ後）。
+- layout の `<title>` を `content_for?(:title) ? yield(:title) : "在庫番 - ホーム"` に 1 行変更（TICKET-002 マージ後に本 PR で実施。home は既定値のため影響なし）。
 
 ## Supporting References
 - `.kiro/specs/stock-list-layout/research.md`

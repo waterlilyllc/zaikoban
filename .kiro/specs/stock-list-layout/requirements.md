@@ -5,7 +5,7 @@ TICKET-005 備蓄一覧レイアウト（GitHub Issue #11）。docs/ui/stock-lis
 
 ## Introduction
 
-本仕様は、在庫番（Zaikoban）の備蓄一覧画面（`/stocks`）の骨格レイアウトを定義する。実装基準は `docs/ui/stock-list-fixed.html`（FIX HTML、MVP の UI 基準として固定）であり、その DOM 構造・Tailwind クラス・アイコン・文言を厳守したうえで、Rails の view / partial 構造に分解する。
+本仕様は、在庫番（Zaikoban）の備蓄一覧画面（`/stocks`）の骨格レイアウトを定義する。実装基準は `docs/ui/stock-list-fixed.html`（FIX HTML、MVP の UI 基準として固定）であり、その DOM 構造・見た目・アイコン・文言を厳守したうえで、Rails の view / partial 構造に分解する。
 
 本チケットは以下の後続チケットの土台となるため、「骨格が壊れずに表示されること」「後続チケットが partial 単位で差し替え・拡張できること」を中心に要件化する。
 
@@ -15,7 +15,7 @@ TICKET-005 備蓄一覧レイアウト（GitHub Issue #11）。docs/ui/stock-lis
 - TICKET-004（ホームからの導線）
 - TICKET-021（Item / Stock / Location モデル）
 
-並行作業（TICKET-002 デザイントークン / TICKET-021 モデル）との衝突を避けるため、共通レイアウト・home 配下 view・DB・モデルには変更を加えない。
+並行作業（TICKET-021 モデル）との衝突を避けるため、home 配下 view・DB・モデルには変更を加えない。TICKET-002（デザイントークン）のマージ後は、その規約（`DesignTokens` 由来クラスと `icon` ヘルパ）に従う。共通レイアウトはページ別タイトル対応の 1 行のみ変更する。
 
 ## Requirements
 
@@ -37,10 +37,11 @@ TICKET-005 備蓄一覧レイアウト（GitHub Issue #11）。docs/ui/stock-lis
 1. When 備蓄一覧画面がレンダリングされる, the Stock list view shall FIX HTML と同じ順序でヘッダー / 検索バー / カテゴリチップ / リストコンテナ / 追加ボタン（FAB）/ ボトムナビを描画する。
 2. The Stock list view shall 各ブロックを `app/views/stocks/` 配下の partial に分割する。
 3. The Stock list view shall 各ブロックの最外殻に安定した識別子（`data-testid`）を付与する。
-4. The Stock list view shall FIX HTML の Tailwind クラス・Material Symbols アイコン名・表示文言を変更せずに使用する。
-5. The Stock list view shall 共通レイアウト `app/views/layouts/application.html.erb` を変更せずに使用する。
+4. The Stock list view shall FIX HTML の見た目・Material Symbols アイコン名・表示文言を維持し、色・フォントは FIX の値に対応するデザイントークン（`DesignTokens`）由来のクラスで表現する。
+5. The Stock list view shall 共通レイアウト `app/views/layouts/application.html.erb` を使用し、レイアウトへの変更は `<title>` のページ別対応 1 行に限定する。
 6. The Stock list view shall FIX HTML の `<body>` に付与されたクラス（背景色・文字色・フォント・下部余白など）を画面最外殻コンテナに適用する。
-7. The Stock list view shall ページタイトル「備蓄一覧 - 在庫番」を `content_for(:title)` で提供する（共通レイアウトが `yield(:title)` に対応した時点でタブ表示に反映される。レイアウト側の対応は本チケット外）。
+7. When 備蓄一覧画面がレンダリングされる, the application layout shall `content_for(:title)` で提供されたページタイトル「備蓄一覧 - 在庫番」を `<title>` に表示する。
+8. If view がページタイトルを提供しない, then the application layout shall 既定のタイトル「在庫番 - ホーム」を表示する。
 
 ### Requirement 3: ヘッダー
 **Objective:** 在庫番の利用者として、画面名と戻る操作を上部で確認したい、なぜなら現在地を把握しホームへ戻るためである
@@ -118,9 +119,19 @@ TICKET-005 備蓄一覧レイアウト（GitHub Issue #11）。docs/ui/stock-lis
 **Objective:** プロジェクト管理者として、並行チケットとの衝突と重複を防ぎたい、なぜなら複数人で並行開発しているためである
 
 #### Acceptance Criteria
-1. The Rails application shall 本チケットで `app/views/layouts/`、`app/views/home/`、`db/`、`app/models/` を変更しない。
-2. The Rails application shall Tailwind config のデザイントークン追加を本チケットで行わない（TICKET-002 のスコープ）。
+1. The Rails application shall 本チケットで `app/views/home/`、`db/`、`app/models/` を変更せず、`app/views/layouts/` は `<title>` の 1 行のみ変更する。
+2. The Rails application shall `lib/design_tokens.rb` へのトークン追加を本チケットで行わない（TICKET-002 のスコープ）。
 3. The Stock list view shall 検索・カテゴリ絞り込み・「使った」の非同期処理・詳細画面遷移の実処理を含まない（TICKET-006 / 007 / 後続のスコープ）。
+
+### Requirement 12: デザイントークンの順守
+**Objective:** 開発者として、備蓄一覧の配色・フォント・アイコンをデザイントークンに統一したい、なぜなら画面間の一貫性と保守性を保つためである
+
+#### Acceptance Criteria
+1. The Stock list view shall 任意値の色指定（`[#...]`）、Tailwind 既定のグレー系パレット（`slate-*` 等）、`white` / `black` の色クラスを使用しない。
+2. The Stock list view shall 任意値のフォント指定（`font-[...]`）を使用せず、`font-headline` / `font-label` / `font-body` を使用する。
+3. The Stock list view shall Material Symbols を `icon` ヘルパ経由で描画し、`material-symbols-outlined` の直書きやインラインの `font-variation-settings` を使用しない。
+4. Where 対応するトークンも同等の標準スケールも無いサイズ・影である, the Stock list view shall 任意値（例: `text-[10px]`、`shadow-[...]`）の使用を許容する。
+5. The Rails application shall 1〜3 の違反を静的検査テストで検出する。
 
 ### Requirement 11: テスト可能性（TDD）
 **Objective:** 開発者として、骨格を自動テストで保証したい、なぜなら後続チケットでの回帰を防ぐためである
