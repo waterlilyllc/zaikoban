@@ -1,1 +1,19 @@
-<div data-testid="stock-list-root"></div>
+<% content_for :title, "備蓄一覧 - 在庫番" %>
+<style>
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+<div data-testid="stock-list-root" class="bg-surface text-on-surface font-body antialiased min-h-screen min-h-[max(884px,100dvh)] flex flex-col relative pb-28 max-w-md mx-auto">
+  <%= render "header" %>
+  <%= render "search_bar" %>
+  <%= render "category_chips" %>
+  <main data-testid="stock-list" class="flex-1 px-4 py-4 flex flex-col gap-4">
+  </main>
+  <%= render "fab" %>
+  <%= render "bottom_nav" %>
+</div>
