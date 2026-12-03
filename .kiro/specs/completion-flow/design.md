@@ -134,7 +134,7 @@ end
 ```
 
 ### StocksController
-- `#new`: `StockRegistration.new(prefill_params)` を使う。`prefill_params` は `params.slice(:location_name, :box_name).permit(:location_name, :box_name)` で、スカラー以外は落ちる。
+- `#new`: `StockRegistration.new(prefill_params)` を使う。`prefill_params` は `params.slice(*PREFILL_KEYS).permit(*PREFILL_KEYS)`（`PREFILL_KEYS` は name・location_name・box_name。name は TICKET-018 が先に追加したもの）で、スカラー以外は落ちる。
 - `#create`（成功）: 次のように 303 でリダイレクトする。
   ```ruby
   redirect_to item_path(item), status: :see_other, notice: …,

@@ -63,7 +63,7 @@ feature name: completion-flow
 
 #### Acceptance Criteria
 1. When 追加フォームを場所名・箱名のクエリ付きで開いたとき, the 在庫番 shall その値を場所・箱の欄に入力済みにする。
-2. The 在庫番 shall 入力済みにする値を場所名・箱名に限る（品名・数量などは受け付けない）。
+2. The 在庫番 shall 入力済みにする値を品名（TICKET-018 の「在庫を追加する」）・場所名・箱名に限る（数量・単位・期限などは受け付けない）。
 3. If クエリの値が文字列でないとき, then the 在庫番 shall その値を無視して空のフォームを表示する。
 
 ### Requirement 4: 戻る導線
