@@ -1,0 +1,21 @@
+<%# locals: stocks - Array<HomeDashboard::UnstoredStock> %>
+<%= render layout: "home/section", locals: { testid: "home-unstored", title: "しまい待ち" } do %>
+  <% stocks.each do |stock| %>
+    <li>
+      <article data-testid="unstored-card" class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-tertiary-fixed text-on-tertiary-fixed">
+          <%= icon "move_to_inbox" %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="truncate text-base font-bold text-on-surface"><%= stock.name %></h3>
+          <p class="mt-1 flex items-center gap-1 text-xs font-medium text-on-surface-variant">
+            <span><%= stock.quantity_label %></span>
+            <span aria-hidden="true">・</span>
+            <%= icon "location_off", class: "text-base" %>
+            <span>場所未設定</span>
+          </p>
+        </div>
+      </article>
+    </li>
+  <% end %>
+<% end %>

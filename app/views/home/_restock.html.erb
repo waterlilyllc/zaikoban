@@ -1,0 +1,20 @@
+<%# locals: items - Array<HomeDashboard::RestockItem> %>
+<%= render layout: "home/section", locals: { testid: "home-restock", title: "補充が必要なもの" } do %>
+  <% items.each do |item| %>
+    <li>
+      <article data-testid="restock-card" class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-secondary-container text-secondary">
+          <%= icon "inventory" %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="truncate text-base font-bold text-on-surface"><%= item.name %></h3>
+          <p class="mt-1 text-xs font-medium text-on-surface-variant">
+            <span>残り <%= item.quantity_label %></span>
+            <span aria-hidden="true">/</span>
+            <span>目安 <%= item.threshold_label %></span>
+          </p>
+        </div>
+      </article>
+    </li>
+  <% end %>
+<% end %>

@@ -1,0 +1,22 @@
+<%# locals: stocks - Array<HomeDashboard::ExpiringStock>（期限の近い順） %>
+<%= render layout: "home/section", locals: { testid: "home-expiring", title: "期限が近いもの" } do %>
+  <% stocks.each do |stock| %>
+    <li>
+      <article data-testid="expiring-card" class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary">
+          <%= icon "schedule" %>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="truncate text-base font-bold text-on-surface"><%= stock.name %></h3>
+          <p class="mt-1 flex items-center gap-1 text-xs font-medium text-on-surface-variant">
+            <%= icon "location_on", class: "text-base" %>
+            <span><%= stock.location_label %></span>
+            <span aria-hidden="true">・</span>
+            <span><%= stock.quantity_label %></span>
+          </p>
+        </div>
+        <span data-testid="expiring-badge" class="<%= token_list("flex-shrink-0 rounded px-2.5 py-1 text-xs font-bold", stock.urgent? ? "bg-error-container text-on-error-container" : "bg-tertiary-fixed text-on-tertiary-fixed") %>"><%= stock.days_left_label %></span>
+      </article>
+    </li>
+  <% end %>
+<% end %>

@@ -1,13 +1,22 @@
+<%# locals: summary - HomeDashboard::Summary %>
 <section data-testid="home-summary" class="px-4 py-5">
   <h2 class="font-headline text-base font-semibold text-on-surface mb-3">備蓄サマリー</h2>
-  <div class="grid grid-cols-2 gap-3">
-    <div class="rounded-xl bg-primary-fixed p-4">
-      <p class="text-xs text-on-surface-variant">在庫あり</p>
-      <p class="mt-1 text-2xl font-bold text-primary">—</p>
+  <dl class="grid grid-cols-2 gap-3">
+    <div data-testid="summary-in-stock" class="rounded-xl bg-primary-fixed p-4">
+      <dt class="text-xs text-on-surface-variant">在庫あり</dt>
+      <dd class="mt-1 font-headline text-2xl font-bold text-primary"><%= summary.in_stock_count %></dd>
     </div>
-    <div class="rounded-xl bg-secondary-container p-4">
-      <p class="text-xs text-on-surface-variant">要補充</p>
-      <p class="mt-1 text-2xl font-bold text-secondary">—</p>
+    <div data-testid="summary-expiring" class="rounded-xl bg-error-container p-4">
+      <dt class="text-xs text-on-error-container">期限間近</dt>
+      <dd class="mt-1 font-headline text-2xl font-bold text-on-error-container"><%= summary.expiring_count %></dd>
     </div>
-  </div>
+    <div data-testid="summary-restock" class="rounded-xl bg-secondary-container p-4">
+      <dt class="text-xs text-on-surface-variant">要補充</dt>
+      <dd class="mt-1 font-headline text-2xl font-bold text-secondary"><%= summary.restock_count %></dd>
+    </div>
+    <div data-testid="summary-unstored" class="rounded-xl bg-tertiary-fixed p-4">
+      <dt class="text-xs text-on-tertiary-fixed">しまい待ち</dt>
+      <dd class="mt-1 font-headline text-2xl font-bold text-on-tertiary-fixed"><%= summary.unstored_count %></dd>
+    </div>
+  </dl>
 </section>

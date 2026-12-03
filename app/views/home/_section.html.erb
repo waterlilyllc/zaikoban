@@ -1,0 +1,13 @@
+<%#
+  ホームのカード一覧セクション共通枠（render layout: で使う）
+  locals:
+    testid - section の data-testid
+    title  - 見出し（h2）
+  ブロック: <li> の並び
+%>
+<section data-testid="<%= testid %>" class="px-4 py-4">
+  <h2 class="font-headline text-base font-semibold text-on-surface mb-3"><%= title %></h2>
+  <ul class="flex flex-col gap-3">
+    <%= yield %>
+  </ul>
+</section>
