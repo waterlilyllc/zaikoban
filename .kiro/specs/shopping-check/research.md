@@ -50,3 +50,23 @@
 ### 良い点
 - 送るメソッドで目的の状態を決める冪等な設計のため、モバイルの二重タップでも状態が反転しない。
 - TICKET-015 で用意した DOM 契約（li の id / `data-shopping-list-item-status`）をそのまま使い、アンカーでのスクロール位置復帰にも利用している。
+
+---
+
+## Implementation Validation（validate-impl 結果）
+
+**判定: GO**
+
+| 観点 | 結果 |
+|---|---|
+| タスク完了 | tasks.md の 12 項目すべて `[x]` |
+| 要件トレーサビリティ | Req 1〜5 の全受け入れ基準を、request（14）/ presenter（9）/ view（18）/ トークンスキャン（7）テストで検証 |
+| テスト | `bin/rails test`（`zaikoban_test_b`）: 450 runs, 1586 assertions, 0 failures, 0 errors |
+| 設計との整合 | `ShoppingListItems::PurchasesController#create/#destroy`、単数ネストリソース `purchase`、`toggle_label`、`button_to` + `aria-pressed` が設計どおり |
+| 目視 | demo seed のデータでヘッドレス Chromium（幅 390px）のスクリーンショットを確認。トグルの実寸は 44×44px、aria-pressed は未購入 3 件が false・購入済み 1 件が true。Tab でトグルにフォーカスし、outline が表示されることを確認 |
+| スコープ | routes.rb は既存行のブロック化（+2 行）のみ。Stock は参照しない。home / stocks / items は未変更 |
+
+### 設計からの差分（Warning）
+- `RecordNotUnique` の経路は、`ShoppingListItem.find` をスタブして例外を発生させる個体を返す方法でテストした（Minitest に any_instance スタブが無いため）。
+- 一覧のフォームをそのまま送信するテスト（CSRF 有効・JS なし）を追加した。ボタン → 送信 → 303 の流れを、実際の HTML から再現している。
+- TICKET-015 の `ShoppingListItemPresenter#status_label` と `sr-only` の状態テキストは、`aria-pressed` + `toggle_label` に置き換えたため削除した（shopping-list の design.md の記述より新しい）。
