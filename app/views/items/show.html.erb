@@ -13,6 +13,6 @@
   <main class="flex flex-col gap-4 px-4 py-4">
     <%= render "items/header", detail: @detail %>
     <%= render "items/breakdown", rows: @detail.breakdown_groups, row_partial: "items/breakdown_location" %>
-    <%= render "items/actions", item_id: @detail.id %>
+    <%= render "items/actions", item_id: @detail.id, item_name: @detail.name, in_shopping_list: @detail.in_shopping_list? %>
   </main>
 </div>

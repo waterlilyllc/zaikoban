@@ -6,6 +6,8 @@
     items        - 表示する値オブジェクトの配列
     see_all_path - 「すべて見る」のリンク先（一覧＋絞り込みヒント。0 件でも表示する）
     item_path    - item を受け取りカードのリンク先を返す Proc
+    item_actions - 任意。item を受け取り、カードのリンクの外（直後）に置く操作の HTML（または nil）を返す Proc。
+                   リンクの中にボタンを置くと操作要素が入れ子になるため、操作はここに渡す（TICKET-017）
   ブロック: |item| を受け取り、1 件分のカードを返す（<li> とカード全体のリンクはこの枠が付ける）
   items が空なら簡易メッセージを表示する（本格的な空状態 UI は TICKET-018）。
 %>
@@ -23,6 +25,7 @@
           <%= link_to item_path.call(item), class: token_list("block rounded-xl", focus_ring_class) do %>
             <%= yield item %>
           <% end %>
+          <%= local_assigns[:item_actions]&.call(item) %>
         </li>
       <% end %>
     </ul>

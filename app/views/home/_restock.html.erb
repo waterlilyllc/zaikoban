@@ -1,5 +1,5 @@
 <%# locals: items - Array<HomeDashboard::RestockItem> %>
-<%= render layout: "home/section", locals: { testid: "home-restock", title: "補充が必要なもの", items: items, see_all_path: stocks_path(filter: "restock"), item_path: ->(item) { item_or_stocks_path(item.id) } } do |item| %>
+<%= render layout: "home/section", locals: { testid: "home-restock", title: "補充が必要なもの", items: items, see_all_path: stocks_path(filter: "restock"), item_path: ->(item) { item_or_stocks_path(item.id) }, item_actions: ->(item) { render("home/restock_action", item:) if item.id } } do |item| %>
   <article data-testid="restock-card" class="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 transition-colors hover:bg-surface-container-low">
     <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-secondary-container text-secondary">
       <%= icon "inventory" %>

@@ -231,20 +231,19 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
 
   # --- 3.3 アクション ---
 
-  test "action buttons are inert placeholders with data hooks" do
+  test "use and restock are inert placeholders with data hooks" do
+    # 買い物に追加は TICKET-017 で有効化（test/controllers/items_shopping_test.rb）
     item = items(:milk)
     get item_path(item)
 
     assert_select "section[data-testid=item-actions]" do
       assert_select "h2", "操作"
-      assert_select "button", 3
-      { "use" => "使う", "restock" => "補充", "add_to_shopping_list" => "買い物に追加" }.each do |key, label|
+      { "use" => "使う", "restock" => "補充" }.each do |key, label|
         assert_select "button[type=button][aria-disabled=true][data-item-action=?][data-item-id=?][aria-describedby=item-actions-note]",
                       key, item.id.to_s, text: /#{label}/
       end
+      assert_select "[data-item-action=add_to_shopping_list][data-item-id=?]", item.id.to_s, 1
       assert_select "#item-actions-note", text: /準備中/
-      assert_select "form", 0
-      assert_select "a", 0
     end
   end
 

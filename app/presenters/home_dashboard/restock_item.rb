@@ -6,7 +6,17 @@ class HomeDashboard
   # @!attribute quantity [Numeric] 現在の数量
   # @!attribute threshold [Numeric] 目安数量（これを下回ると補充対象）
   # @!attribute unit [String, nil] 単位
-  RestockItem = Data.define(:id, :name, :quantity, :threshold, :unit) do
+  # @!attribute in_shopping_list [Boolean] 未購入の買い物リスト項目があるか（既定 false。TICKET-017）。
+  #   実データソースは ShoppingListItem.unpurchased_item_ids(ids) で全カード分を 1 クエリで埋める
+  RestockItem = Data.define(:id, :name, :quantity, :threshold, :unit, :in_shopping_list) do
+    def initialize(in_shopping_list: false, **attrs)
+      super
+    end
+
+    def in_shopping_list?
+      in_shopping_list
+    end
+
     def quantity_label
       QuantityFormat.call(quantity, unit)
     end
