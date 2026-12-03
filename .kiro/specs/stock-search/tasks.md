@@ -34,7 +34,7 @@
 
 ## Implementation Validation（validate-impl 結果）
 
-**判定: GO**（TICKET-020 マージ後の master に rebase したフルスイート: 372 runs / 1278 assertions / 0 failures）
+**判定: GO**（TICKET-020 / TICKET-004 マージ後の master に rebase したフルスイート: 392 runs / 1392 assertions / 0 failures）
 
 - 要件カバレッジ:
   - Req 1: `stocks_controller_test.rb`（期限順、在庫 0 件の空状態、件数を増やしてもクエリ数が一定）
@@ -42,6 +42,7 @@
   - Req 3〜5: 統合テスト（フォーム属性、label、値の保持、クリアリンク、autofocus、件数表示、0 件の空状態、XSS）
   - Req 6: `location_label_test.rb`
   - Req 7.4: 共有のトークン検査（新しい partial を含む）
+- TICKET-004 との整合: `?focus=search` の契約（home-navigation design.md）に合わせた。クリアリンクと 0 件時のリンクには共有の `focus_ring_class` を適用した。
 - 実装中の気づき:
   - `form_with` の `role` は `html:` で渡す必要がある。
   - `includes` は結果が 0 件だと preload のクエリを発行しない。そのため N+1 のテストは、1 件以上ある状態を基準に比較している。

@@ -118,6 +118,12 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "search clear links show the shared keyboard focus ring" do
+    get stocks_path(q: "存在しない品")
+    assert_select "a[data-testid=stock-search-clear][class*=?]", "focus-visible:outline-primary"
+    assert_select "[data-testid=stock-list-no-results] a[class*=?]", "focus-visible:outline-primary"
+  end
+
   test "search shows the query and result count in a status region" do
     get stocks_path(q: "牛乳")
     assert_select "[data-testid=stock-search-status][role=status]", "「牛乳」の検索結果 2件"

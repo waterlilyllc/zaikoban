@@ -12,7 +12,7 @@
     <%= text_field_tag :q, query, id: "stock-search-q", placeholder: "何を探しますか？", enterkeyhint: "search", autocomplete: "off", autofocus:,
           class: "bg-transparent border-none p-0 w-full text-on-surface focus:ring-0 focus:outline-none placeholder:text-on-surface-variant font-medium text-sm" %>
     <% if query %>
-      <%= link_to stocks_path, data: { testid: "stock-search-clear" }, aria: { label: "検索条件をクリア" }, class: "ml-2 -mr-1 p-1 rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors" do %>
+      <%= link_to stocks_path, data: { testid: "stock-search-clear" }, aria: { label: "検索条件をクリア" }, class: token_list("ml-2 -mr-1 p-1 rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors", focus_ring_class) do %>
         <%= icon "close", class: "text-[20px]" %>
       <% end %>
     <% end %>
