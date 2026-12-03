@@ -1,0 +1,22 @@
+<%#
+  補充カードの「買い物に追加」（TICKET-017）。カードのリンクの外（home/_section の item_actions）に置く。
+  locals: item - HomeDashboard::RestockItem（id が保存済みの Item を指すときだけ描画される）
+  未追加なら POST /shopping_list の button_to（JS なし）、追加済みなら買い物リストへのリンク。
+  同じ画面に複数並ぶため、アクセシブルな名前に品名を sr-only で前置する。
+%>
+<% control_class = token_list("inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-sm font-bold", focus_ring_class) %>
+<div class="mt-2 flex justify-end">
+  <% if item.in_shopping_list? %>
+    <%= link_to shopping_list_items_path, data: { testid: "restock-in-shopping-list" },
+          class: token_list(control_class, "border border-outline-variant bg-surface-container-lowest text-primary") do %>
+      <%= icon "shopping_cart_checkout" %>
+      <span><span class="sr-only"><%= item.name %>は買い物リストに</span>追加済み</span>
+    <% end %>
+  <% else %>
+    <%= button_to shopping_list_items_path, params: { item_id: item.id }, data: { testid: "restock-add-to-shopping" },
+          class: token_list(control_class, "bg-primary-container text-on-primary-container") do %>
+      <%= icon "add_shopping_cart" %>
+      <span><span class="sr-only"><%= item.name %>を</span>買い物に追加</span>
+    <% end %>
+  <% end %>
+</div>
