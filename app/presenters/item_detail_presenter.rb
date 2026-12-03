@@ -9,9 +9,17 @@ class ItemDetailPresenter
 
   # @param item [Item]
   # @param today [Date] 期限計算の基準日
-  def initialize(item, today: Date.current)
+  # @param in_shopping_list [Boolean] 未購入の買い物リスト項目があるか（TICKET-017。
+  #   ItemsController が ShoppingListItem.unpurchased_item_ids で判定して渡す）
+  def initialize(item, today: Date.current, in_shopping_list: false)
     @item = item
     @today = today
+    @in_shopping_list = in_shopping_list
+  end
+
+  # 「買い物に追加」の代わりに「買い物リストに追加済み」を表示するか（TICKET-017）
+  def in_shopping_list?
+    @in_shopping_list
   end
 
   def id

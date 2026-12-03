@@ -9,6 +9,7 @@ class ItemsController < ApplicationController
   # @detail [ItemDetailPresenter] app/views/items/* のインターフェース
   def show
     @item = Item.includes(stocks: [:location, { box: :location }]).find(params[:id])
-    @detail = ItemDetailPresenter.new(@item, today: Date.current)
+    @detail = ItemDetailPresenter.new(@item, today: Date.current,
+                                             in_shopping_list: ShoppingListItem.unpurchased_item_ids([@item.id]).include?(@item.id))
   end
 end
