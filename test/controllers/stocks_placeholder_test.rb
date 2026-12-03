@@ -30,6 +30,14 @@ class StocksPlaceholderTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "placeholder links show a keyboard focus ring" do
+    get "/stocks/new"
+
+    links = css_select("[data-testid=stock-new-placeholder] a")
+    assert_equal 2, links.size
+    links.each { |a| assert_includes a["class"].split, "focus-visible:outline-primary" }
+  end
+
   test "detail placeholder accepts any id and does not echo it" do
     get "/stocks/%3Cscript%3E"
 

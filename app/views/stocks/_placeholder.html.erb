@@ -8,7 +8,7 @@
 %>
 <div data-testid="<%= testid %>" class="max-w-md mx-auto min-h-screen bg-surface">
   <header class="flex items-center gap-2 px-4 py-3 border-b border-outline-variant">
-    <%= link_to stocks_path, aria: { label: "備蓄一覧へ戻る" }, class: "inline-flex items-center justify-center rounded-full p-2 -ml-2 text-primary" do %>
+    <%= link_to stocks_path, aria: { label: "備蓄一覧へ戻る" }, class: token_list("inline-flex items-center justify-center rounded-full p-2 -ml-2 text-primary", focus_ring_class) do %>
       <%= icon "arrow_back" %>
     <% end %>
     <h1 class="font-headline text-lg font-bold text-primary"><%= title %></h1>
@@ -16,6 +16,6 @@
   <section class="flex flex-col items-center gap-4 px-4 py-16 text-center">
     <%= icon icon_name, class: "text-5xl text-on-surface-variant" %>
     <p class="text-sm text-on-surface-variant">この画面は準備中です</p>
-    <%= link_to "備蓄一覧へ戻る", stocks_path, class: "rounded-xl bg-primary-container px-4 py-3 text-sm font-bold text-on-primary-container" %>
+    <%= link_to "備蓄一覧へ戻る", stocks_path, class: token_list("rounded-xl bg-primary-container px-4 py-3 text-sm font-bold text-on-primary-container", focus_ring_class) %>
   </section>
 </div>

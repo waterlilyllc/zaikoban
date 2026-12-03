@@ -35,6 +35,8 @@ Docker ベースのコンテナ化されたモノリシック Rails アプリケ
 - ビューでは `bg-surface` / `text-on-surface-variant` / `border-outline-variant` / `rounded-xl` / `font-headline` などトークン由来クラスを使い、`slate-*` 等の既定パレット・`white`/`black`・任意値色（`text-[#...]`）は使わない
 - フォント: 本文 `font-sans`（= `font-body`、Noto Sans JP 優先）、見出し `font-headline`、ラベル `font-label`。`font-display` は TICKET-001 互換エイリアスで新規利用しない
 - アイコンは `icon "name", filled: false, class: "..."`（`DesignTokensHelper#icon`）で描画する（`aria-hidden="true"` 付与、塗りつぶしは `icon-filled`）。`material-symbols-outlined` の直書きや `font-variation-settings` のインライン指定はしない
+- 画面遷移は `link_to` による実リンク（`<a href>`）で行い、ボタンや JavaScript で遷移させない。リンクには `focus_ring_class`（`DesignTokensHelper`、キーボード操作時だけ `outline-primary` の枠を表示）を付ける。アイコンだけのリンクには `aria-label` を付ける
+- 未実装の画面へ導線を先に張るときは、最小のプレースホルダ（例: `stocks/_placeholder.html.erb`）を置いて 404 にしない。一覧への検索・絞り込みの意図はクエリパラメータ（`focus=search`、`filter=expiring|restock|unstored`）で渡す（契約は `.kiro/specs/home-navigation/design.md`）
 - モバイル優先で設計し、PC はブレークポイントで調整
 
 ### Testing

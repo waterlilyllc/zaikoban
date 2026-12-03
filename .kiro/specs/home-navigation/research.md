@@ -78,3 +78,20 @@
 
 ### Decision
 **GO** — タスク分解へ進む。
+
+---
+
+## Implementation Validation（validate-impl, 2026-12-03）
+
+- **タスク**: 4 major / 9 sub-task すべて `[x]`
+- **テスト**: `bin/rails test` → 333 runs, 1250 assertions, 0 failures, 0 errors, 0 skips（PR #38 / #39 のマージ後の master にリベース済み。リグレッションなし）
+- **要件トレーサビリティ**:
+  - Req 1–5, 7 → `test/controllers/home_navigation_test.rb`（リンク先とクエリ、アクセシブルな名前、全リンクの 200 巡回、フォーカス枠、入れ子禁止、0 件時の「すべて見る」）
+  - Req 5.4, 6 → `stocks_controller_test.rb`（ルートが index / show / new のみ、一覧 FAB のリンク化）、`stocks_placeholder_test.rb`（200、タイトル、見出し、戻るリンク、SQL 0 件、id を表示しない、フォーカス枠）
+  - Req 4.2 → presenter テスト（値オブジェクトの id、DemoSource の id 1〜5）
+  - Req 8.4 → `home_demo_data_test.rb`（SQL 0 件を維持）
+  - Req 9 → 差分で確認した（レイアウト、`_stock_card`、`StockCardPresenter`、`home_dashboard/*` の整形処理は変更なし。presenter の変更は id の追加のみ）
+- **設計整合**: design.md の Components と一致する。`_section` のカードリンク先は、設計の「`stock_path(card.id)` を直接」から、`item_path`（Proc）の local に変えた。補充カードの遷移先（Item か Stock か）が TICKET-008 で変わっても、`_section` を触らずに済むようにするため（Warning・軽微）
+- **未対応（引き継ぎ）**: `StockCardPresenter#url` は "#" のまま。詳細ルートは用意したので、TICKET-008 で永続化済みの Stock に対してだけ `stock_path` を返すよう配線する
+- **Warning**: キーボードでのフォーカス移動と 375px での FAB 位置の目視確認は未実施（PR で依頼する）
+- **Decision**: **GO**
