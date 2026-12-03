@@ -1,0 +1,10 @@
+fridge:
+  name: 冷蔵庫
+  icon: kitchen
+
+pantry:
+  name: パントリー
+  icon: shelves
+
+closet:
+  name: 押し入れ
