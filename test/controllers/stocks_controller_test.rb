@@ -99,9 +99,9 @@ class StocksControllerTest < ActionDispatch::IntegrationTest
     chips.drop(1).each { |c| assert_includes c["class"].split, "bg-surface-container-high" }
   end
 
-  test "FAB is a labelled add button" do
+  test "FAB is a labelled link to the add form (TICKET-004)" do
     get stocks_path
-    assert_select "button[type=button][data-testid=stock-list-fab][aria-label=?]", "備蓄を追加" do
+    assert_select "a[href=?][data-testid=stock-list-fab][aria-label=?]", "/stocks/new", "備蓄を追加" do
       assert_select "span.material-symbols-outlined", "add"
     end
   end
