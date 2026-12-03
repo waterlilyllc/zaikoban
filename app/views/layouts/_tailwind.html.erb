@@ -1,0 +1,10 @@
+<%# Tailwind CDN と設定。theme.extend は DesignTokens（lib/design_tokens.rb）から生成する。値をここに直書きしないこと。 %>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: <%= tailwind_theme_extend_json %>,
+    },
+  };
+</script>

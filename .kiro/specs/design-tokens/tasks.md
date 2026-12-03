@@ -29,14 +29,14 @@
   - ヘルパを実装してテストを通す
   - _Requirements: 5.4, 5.5, 5.6, 5.7, 5.8, 9.2_
 
-- [ ] 3. レイアウトをトークン駆動に置き換える
-- [ ] 3.1 レイアウトのトークン反映テストを Red で追加する
+- [x] 3. レイアウトをトークン駆動に置き換える
+- [x] 3.1 レイアウトのトークン反映テストを Red で追加する
   - レスポンスにトークン由来の値（`on-surface-variant` とその値、borderRadius、headline フォント）が含まれることを検証する
   - body に bg-surface / text-on-surface / font-sans が付与されていることを検証する
   - Material Symbols 共通スタイル（既定軸・塗りつぶし修飾）が含まれることを検証する
   - 既存のレイアウトテスト（CDN / darkMode / script id / フォント link / CSRF・CSP / html 属性）が引き続き通ることを確認する
   - _Requirements: 2.4, 3.2, 4.4, 4.5, 5.1, 5.2, 5.3, 6.4, 7.1, 7.2, 7.3, 9.3_
-- [ ] 3.2 Tailwind 設定とフォント読込を partial 化し Green にする
+- [x] 3.2 Tailwind 設定とフォント読込を partial 化し Green にする
   - CDN 読込と tailwind.config 出力を partial に切り出し、theme.extend をヘルパ生成値で埋める（darkMode と script id は維持）
   - Google Fonts 読込と Material Symbols 共通スタイルを partial に切り出す（アイコンフォントは display=block）
   - body にトークンの背景色・文字色クラスを付与する
