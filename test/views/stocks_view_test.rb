@@ -98,9 +98,25 @@ class StocksViewTest < ActionView::TestCase
     assert_select "a[data-testid=stock-card-link][href=?]", "/stocks/1"
   end
 
-  test "stock card 使った button is an async-ready button above the card link" do
+  test "stock card 使った button stays inert above the card link without a use path" do
     render partial: "stocks/stock_card", locals: { stock: build_stock }
     assert_select "div.relative.z-10 > button[type=button][data-testid=stock-card-use-button][data-stock-action=use]", "使った"
+    assert_select "form", 0
+  end
+
+  # TICKET-010: 保存済みの在庫は「使った」でその在庫を 1 使う
+  StockCardWithUsePath = Struct.new(*StockCardStub.members, :use_path, keyword_init: true) do
+    def show_level_badge? = false
+  end
+
+  test "stock card 使った button posts to the use path with an accessible name" do
+    stock = StockCardWithUsePath.new(**build_stock.to_h, use_path: "/stocks/7/consumption")
+
+    render partial: "stocks/stock_card", locals: { stock: }
+
+    assert_select "div.relative.z-10 > form[action=?][method=post]", "/stocks/7/consumption" do
+      assert_select "button[type=submit][data-testid=stock-card-use-button][data-stock-action=use][aria-label=?]", "使った：牛乳（冷蔵庫）", text: "使った"
+    end
   end
 
   test "stock card renders a placeholder when image_url is nil" do

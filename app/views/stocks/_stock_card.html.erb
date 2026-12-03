@@ -14,7 +14,10 @@
               #url             String, nil  詳細画面 URL（任意）
     url   - 詳細画面 URL（任意。stock.url より優先。どちらも無ければ "#"）
 
-  「使った」ボタンは data-stock-action="use" をフックに後続チケットで非同期連携する。
+              #use_path        String, nil  「使った」の送信先（任意。TICKET-010）
+
+  「使った」ボタン（data-stock-action="use"）: stock.use_path があれば POST（button_to、CSRF 付き）で
+  その在庫を 1 使う。無ければ（未保存のダミー等）従来どおり何もしない type="button"。
 %>
 <% url = local_assigns[:url].presence || (stock.url.presence if stock.respond_to?(:url)) || "#" %>
 <article data-testid="stock-card" class="bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-4 shadow-[0_8px_24px_-8px_rgba(47,52,48,0.04)] relative active:scale-[0.98] transition-transform">
@@ -51,6 +54,14 @@
     </div>
   </div>
   <div class="mt-1 relative z-10">
-    <button type="button" data-testid="stock-card-use-button" data-stock-action="use" class="w-full bg-primary-container text-on-primary-container py-3 rounded-xl text-sm font-bold shadow-sm active:bg-primary-container/80 transition-colors flex items-center justify-center gap-2">使った</button>
+    <% use_button_class = "w-full bg-primary-container text-on-primary-container py-3 rounded-xl text-sm font-bold shadow-sm active:bg-primary-container/80 transition-colors flex items-center justify-center gap-2" %>
+    <% use_path = stock.use_path if stock.respond_to?(:use_path) %>
+    <% if use_path %>
+      <%= button_to "使った", use_path, data: { testid: "stock-card-use-button", stock_action: "use" },
+            aria: { label: "使った：#{stock.name}（#{stock.location_name}）" },
+            class: token_list(use_button_class, focus_ring_class) %>
+    <% else %>
+      <button type="button" data-testid="stock-card-use-button" data-stock-action="use" class="<%= use_button_class %>">使った</button>
+    <% end %>
   </div>
 </article>

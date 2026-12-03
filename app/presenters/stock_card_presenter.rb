@@ -28,6 +28,11 @@ class StockCardPresenter
     item&.persisted? ? Rails.application.routes.url_helpers.item_path(item) : DETAIL_URL_PLACEHOLDER
   end
 
+  # 「使った」の送信先（TICKET-010）。保存済みの在庫なら POST /stocks/:stock_id/consumption、未保存なら nil
+  def use_path
+    Rails.application.routes.url_helpers.stock_consumption_path(stock) if stock.persisted?
+  end
+
   # 画像カラムが無いため常に nil（カードはプレースホルダ枠を表示する）
   def image_url
     nil

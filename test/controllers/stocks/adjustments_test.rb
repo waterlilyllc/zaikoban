@@ -149,4 +149,17 @@ class Stocks::AdjustmentsTest < ActionDispatch::IntegrationTest
     get "/stocks/#{stocks(:water_disaster_box).id}/consumption"
     assert_response :not_found
   end
+
+  # --- 一覧カードの「使った」 ---
+
+  test "stock list cards post 使った to their own stock and return to the list" do
+    stock = stocks(:water_disaster_box)
+    get stocks_path
+
+    assert_select "form[action=?] button[data-stock-action=use]", stock_consumption_path(stock), 1
+
+    post stock_consumption_path(stock), headers: { "Referer" => "http://www.example.com/stocks" }
+    assert_redirected_to "/stocks"
+    assert_equal 11, stock.reload.quantity
+  end
 end
