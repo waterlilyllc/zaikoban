@@ -1,9 +1,8 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+# デモ・開発用データを投入する（TICKET-022）。
+# データ定義と投入ロジックは lib/demo_seed.rb を参照。
 #
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# - 冪等: 何度実行しても同じ状態になる（定義レコードは定義値に戻り、定義外レコードは変更しない）
+# - 期限は実行日（Date.current）からの相対日数
+# - production では ALLOW_DEMO_SEED=1 を指定しない限り実行しない
+result = DemoSeed.call
+puts "デモデータを投入しました（投入後の総件数）: #{result.summary}"

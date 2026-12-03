@@ -163,8 +163,8 @@ class DemoSeedTest < ActiveSupport::TestCase
   end
 
   test "在庫少なめと十分なアイテムの両方を含む" do
-    items = run_seed && Item.includes(:stocks).to_a
-    low, enough = items.partition(&:low_stock?)
+    run_seed
+    low, enough = Item.includes(:stocks).partition(&:low_stock?)
     assert_includes low.map(&:name), "牛乳"               # 0.25 <= しきい値 1
     assert_includes low.map(&:name), "トイレットペーパー" # 在庫 0
     assert_includes low.map(&:name), "サバ缶"             # 2 <= しきい値 3
@@ -243,6 +243,14 @@ class DemoSeedTest < ActiveSupport::TestCase
     result = run_seed
     assert_equal({ locations: 4, boxes: 4, items: 12, stocks: 13, shopping_list_items: 4 }, result.to_h)
     assert_equal "場所 4 / 箱 4 / アイテム 12 / 在庫 13 / 買い物リスト 4", result.summary
+  end
+
+  # --- db/seeds.rb ----------------------------------------------------------
+
+  test "db/seeds.rb を読み込むと DemoSeed でデータを投入しサマリを表示する" do
+    out, = capture_io { load Rails.root.join("db/seeds.rb").to_s }
+    assert_equal 12, Item.count
+    assert_includes out, "場所 4 / 箱 4 / アイテム 12 / 在庫 13 / 買い物リスト 4"
   end
 
   private

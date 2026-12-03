@@ -86,19 +86,10 @@ class DemoSeed
   def call
     guard!
 
+    # 各レコードは自然キーで find_or_initialize_by し、定義値で上書きする（冪等）。
     ApplicationRecord.transaction do
-      LOCATIONS.each do |name, icon|
-        Location.find_or_initialize_by(name: name).update!(icon: icon)
-      end
-      BOXES.each do |location_name, box_names|
-        location = Location.find_by!(name: location_name)
-        box_names.each { |name| Box.find_or_create_by!(location: location, name: name) }
-      end
-      ITEMS.each do |definition|
-        item = Item.find_or_initialize_by(name: definition[:name])
-        item.update!(definition.except(:name, :stocks))
-        definition[:stocks].each { |stock| upsert_stock(item, stock) }
-      end
+      seed_locations_and_boxes
+      seed_items_and_stocks
       SHOPPING_LIST_ITEMS.each { |definition| upsert_shopping_list_item(definition) }
     end
 
@@ -108,8 +99,28 @@ class DemoSeed
 
   private
 
+  def seed_locations_and_boxes
+    @locations = LOCATIONS.to_h do |name, icon|
+      location = Location.find_or_initialize_by(name: name)
+      location.update!(icon: icon)
+      [name, location]
+    end
+
+    BOXES.each do |location_name, box_names|
+      box_names.each { |name| Box.find_or_create_by!(location: @locations.fetch(location_name), name: name) }
+    end
+  end
+
+  def seed_items_and_stocks
+    ITEMS.each do |definition|
+      item = Item.find_or_initialize_by(name: definition[:name])
+      item.update!(definition.except(:name, :stocks))
+      definition[:stocks].each { |stock| upsert_stock(item, stock) }
+    end
+  end
+
   def upsert_stock(item, definition)
-    location = Location.find_by!(name: definition[:location])
+    location = @locations.fetch(definition[:location])
     box = definition[:box] && Box.find_by!(location: location, name: definition[:box])
     expires_on = definition[:expires_in] && @today + definition[:expires_in]
 
