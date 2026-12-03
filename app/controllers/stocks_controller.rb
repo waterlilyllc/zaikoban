@@ -29,7 +29,7 @@ class StocksController < ApplicationController
   def create
     @registration = StockRegistration.new(registration_params)
     if @registration.save
-      redirect_to item_path(@registration.item), notice: "#{@registration.item.name}を登録しました"
+      redirect_to item_path(@registration.item), notice: registration_notice(@registration)
     else
       load_form_options
       render :new, status: :unprocessable_entity
@@ -39,10 +39,17 @@ class StocksController < ApplicationController
   private
 
   def registration_params
-    params.require(:stock).permit(:name, :quantity, :unit, :expires_on, :location_id, :box_id)
+    params.require(:stock).permit(:name, :quantity, :unit, :expires_on, :location_name, :box_name)
   end
 
-  # 場所・箱の選択肢（名前順。箱は場所ごとにまとめて表示するため場所も一括で読み込む）
+  # "サバ缶を登録しました" / "サバ缶を登録しました（新しい場所「物置」を追加）"（TICKET-013）
+  def registration_notice(registration)
+    notice = "#{registration.item.name}を登録しました"
+    summary = registration.created_summary
+    summary ? "#{notice}（#{summary}）" : notice
+  end
+
+  # 場所・箱の候補（名前順。箱は場所名と合わせて表示するため場所も一括で読み込む）
   def load_form_options
     @locations = Location.ordered.to_a
     @boxes = Box.includes(:location).ordered.to_a

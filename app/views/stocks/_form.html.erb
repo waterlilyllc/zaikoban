@@ -1,5 +1,5 @@
 <%#
-  備蓄の追加フォーム（TICKET-011）。POST /stocks（params[:stock]）。
+  備蓄の追加フォーム（TICKET-011。場所・箱の候補と新規作成は TICKET-013）。POST /stocks（params[:stock]）。
 
   locals:
     registration - StockRegistration
@@ -8,11 +8,9 @@
 
   差し込み口:
     data-slot="photo"        写真（TICKET-012）
-    data-slot="new-location" 場所の追加・候補（TICKET-013）
 %>
 <% label_classes = "mb-1 block text-sm font-bold text-on-surface" %>
 <% optional = capture do %><span class="ml-1 text-xs font-medium text-on-surface-variant">任意</span><% end %>
-<% box_groups = boxes.group_by(&:location).sort_by { |location, _| location.name }.map { |location, list| [location.name, list.map { |box| [box.name, box.id] }] } %>
 <%= form_with model: registration, url: stocks_path, method: :post, data: { testid: "stock-form" }, class: "flex flex-col gap-5 px-4 py-5" do |f| %>
   <%= render "form_errors", registration: %>
 
@@ -44,18 +42,7 @@
     <%= render "field_error", registration:, attribute: :expires_on %>
   </div>
 
-  <div>
-    <%= f.label :location_id, class: label_classes do %>場所<%= optional %><% end %>
-    <%= f.select :location_id, locations.map { |location| [location.name, location.id] }, { include_blank: "未設定" }, **stock_field_options(registration, :location_id) %>
-    <%= render "field_error", registration:, attribute: :location_id %>
-    <div data-slot="new-location" hidden><%# TICKET-013: 場所の候補・新しい場所の追加 %></div>
-  </div>
-
-  <div>
-    <%= f.label :box_id, class: label_classes do %>箱<%= optional %><% end %>
-    <%= f.select :box_id, grouped_options_for_select(box_groups, registration.box_id), { include_blank: "未設定" }, **stock_field_options(registration, :box_id) %>
-    <%= render "field_error", registration:, attribute: :box_id %>
-  </div>
+  <%= render "place_fields", f:, registration:, locations:, boxes:, label_classes:, optional: %>
 
   <%= f.button type: "submit", class: token_list("mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 text-base font-bold text-on-primary shadow-sm hover:bg-primary/90 transition-colors", focus_ring_class) do %>
     <%= icon "add" %>
